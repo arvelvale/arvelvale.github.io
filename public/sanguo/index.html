@@ -1,0 +1,1155 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>火柴三国 · 群英传 — 水墨横版动作格斗手游（Android APK 下载）</title>
+<meta name="description" content="火柴人水墨三国横版动作手游。包含「破黄巾·长卷无双」闯关与「群雄逐鹿·1v1 擂台」单挑，10 位三国名将、77 招独立技能、精准格挡识破与无双绝技，纯单机离线运行，提供官方签名 Android APK 直装包。" />
+<meta property="og:title" content="火柴三国 · 群英传 — 水墨横版动作格斗手游" />
+<meta property="og:description" content="十位名将、长卷无双与 1v1 擂台单挑。14.15 MB 纯单机离线 Android APK 直接下载。" />
+<meta property="og:image" content="https://arvelvale.github.io/sanguo/og.jpg" />
+<meta property="og:type" content="website" />
+<meta name="theme-color" content="#120808" />
+<link rel="icon" href="icon.png" type="image/png" />
+<link rel="apple-touch-icon" href="icon.png" />
+<script>
+window.SG_LANG = (() => {
+  const ok = ["zh", "en"];
+  const q = new URLSearchParams(location.search).get("lang");
+  if (ok.includes(q)) return q;
+  try { const s = localStorage.getItem("sanguo.lang"); if (ok.includes(s)) return s; } catch {}
+  for (const l of navigator.languages || [navigator.language]) {
+    if (/^zh/i.test(l)) return "zh";
+    if (/^en/i.test(l)) return "en";
+  }
+  return "zh";
+})();
+document.documentElement.lang = window.SG_LANG === "zh" ? "zh-CN" : "en";
+</script>
+<style>
+@font-face { font-family: "Geist"; src: url("fonts/geist.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Noto SC"; src: url("fonts/noto-sc.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "SGXK"; src: url("fonts/STXINGKA.sub.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "SGKai"; src: url("fonts/STKAITI.sub.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+
+:root {
+  color-scheme: dark;
+  --bg: #0e0707;
+  --bg2: #160c0b;
+  --panel: #1c0f0e;
+  --panel-hi: #271513;
+  --ink: #f3e6c8;
+  --ink2: #cbb99a;
+  --ink3: #8c7a60;
+  --gold: #e8c070;
+  --gold-hi: #ffe094;
+  --crimson: #a82e20;
+  --crimson-deep: #6b1a12;
+  --line: rgba(232, 192, 112, .22);
+  --line-hi: rgba(232, 192, 112, .52);
+  --font: "Geist", "Noto SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --calli: "SGXK", "SGKai", "Noto SC", serif;
+  --mono: ui-monospace, "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  --wrap: 1120px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 15.5px/1.72 var(--font);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+::selection { background: rgba(232, 192, 112, .28); color: #fff6de; }
+a { color: var(--gold); text-decoration: none; }
+a:hover { color: var(--gold-hi); }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 6px; }
+button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; }
+h1, h2, h3, h4 { margin: 0; font-weight: 600; text-wrap: balance; }
+p { margin: 0; text-wrap: pretty; }
+.wrap { width: min(var(--wrap), 100% - 36px); margin-inline: auto; }
+svg.i { width: 1.05em; height: 1.05em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- Top Navigation ---------- */
+.nav {
+  position: sticky; top: 0; z-index: 40;
+  background: rgba(14, 7, 7, .82);
+  backdrop-filter: saturate(1.2) blur(14px);
+  border-bottom: 1px solid rgba(232, 192, 112, .12);
+  transition: border-color .2s, background .2s;
+}
+.nav.scrolled { background: rgba(14, 7, 7, .94); border-bottom-color: var(--line); }
+.nav .wrap { height: 64px; display: flex; align-items: center; gap: 20px; }
+.brand { display: flex; align-items: center; gap: 11px; color: var(--ink); font-weight: 600; font-size: 15px; white-space: nowrap; min-width: 0; }
+.brand img { width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--line); flex: none; }
+.brand-sub { color: var(--gold); font-size: 12px; letter-spacing: .08em; opacity: .88; font-weight: 500; }
+.nav-links { display: flex; gap: 22px; margin-left: auto; font-size: 14px; }
+.nav-links a { color: var(--ink2); transition: color .15s; white-space: nowrap; }
+.nav-links a:hover { color: var(--gold-hi); }
+.nav-right { display: flex; align-items: center; gap: 10px; flex: none; }
+.back-link { font-size: 13px; color: var(--ink2); padding: 5px 11px; border: 1px solid var(--line); border-radius: 999px; white-space: nowrap; transition: border-color .15s, color .15s; }
+.back-link:hover { border-color: var(--gold); color: var(--gold-hi); }
+.lang { display: inline-flex; padding: 2px; border-radius: 999px; background: rgba(255, 255, 255, .04); border: 1px solid var(--line); font-size: 12.5px; flex: none; }
+.lang button { padding: 3px 10px; border-radius: 999px; color: var(--ink3); transition: all .18s; white-space: nowrap; }
+.lang button[aria-pressed="true"] { background: rgba(232, 192, 112, .18); color: var(--gold-hi); font-weight: 600; }
+
+/* ---------- Hero Section ---------- */
+.hero-bg {
+  position: relative;
+  background:
+    radial-gradient(ellipse 80% 60% at 62% 18%, rgba(168, 46, 32, .24), transparent 68%),
+    radial-gradient(ellipse 65% 50% at 15% 85%, rgba(232, 192, 112, .08), transparent 65%),
+    linear-gradient(180deg, #170a09 0%, #0e0707 100%);
+  border-bottom: 1px solid var(--line);
+}
+.hero {
+  display: grid;
+  grid-template-columns: 1.08fr 1fr;
+  gap: 44px;
+  align-items: center;
+  padding: 58px 0 68px;
+}
+.pill-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 5px 14px; border-radius: 999px;
+  background: rgba(232, 192, 112, .1);
+  border: 1px solid rgba(232, 192, 112, .32);
+  color: var(--gold); font-size: 12.5px; letter-spacing: .04em;
+}
+.pill-badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #5be08a; box-shadow: 0 0 8px rgba(91, 224, 138, .7); }
+.hero h1 {
+  margin-top: 18px;
+  font-family: var(--calli);
+  font-weight: 400;
+  font-size: clamp(30px, 3.9vw, 52px);
+  line-height: 1.12;
+  letter-spacing: .03em;
+  background: linear-gradient(180deg, #fff2cc 0%, #e8c070 55%, #b98234 100%);
+  -webkit-background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 4px 18px rgba(0, 0, 0, .6));
+}
+:lang(en) .hero h1 {
+  font-family: var(--font);
+  font-weight: 700;
+  font-size: clamp(32px, 4vw, 48px);
+  letter-spacing: -.02em;
+}
+.hero-sub {
+  margin-top: 12px;
+  font-size: 14px;
+  letter-spacing: .16em;
+  color: var(--gold);
+  opacity: .88;
+}
+:lang(en) .hero-sub { letter-spacing: .1em; }
+.hero .lead {
+  margin-top: 18px;
+  color: var(--ink2);
+  font-size: 16px;
+  line-height: 1.78;
+  max-width: 36em;
+}
+.cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; align-items: center; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+  height: 48px; padding: 0 22px; border-radius: 10px;
+  font-size: 15px; font-weight: 600;
+  transition: transform .12s, box-shadow .2s, border-color .2s, background .2s;
+  white-space: nowrap;
+}
+.btn:active { transform: scale(.98); }
+.btn.pri {
+  background: linear-gradient(180deg, #a83324 0%, #751c13 100%);
+  border: 1px solid var(--gold);
+  color: #fff4d6;
+  box-shadow: 0 10px 26px -10px rgba(185, 50, 32, .85), inset 0 1px 0 rgba(255, 224, 148, .28);
+}
+.btn.pri:hover { background: linear-gradient(180deg, #bf3b2a 0%, #862117 100%); color: #fff; }
+.btn.ghost {
+  background: rgba(255, 255, 255, .03);
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+.btn.ghost:hover { border-color: var(--gold); color: var(--gold-hi); }
+
+.meta-strip {
+  display: flex; flex-wrap: wrap; gap: 8px 18px;
+  margin-top: 22px; font-size: 13px; color: var(--ink3);
+}
+.meta-strip span { display: inline-flex; align-items: center; gap: 6px; }
+.meta-strip span::before { content: "◆"; font-size: 9px; color: var(--gold); opacity: .75; }
+
+/* Inline QR popover drawer under Hero */
+.hero-qr-pop {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: rgba(28, 15, 14, .92);
+  display: flex; align-items: center; gap: 16px;
+  max-width: 440px;
+}
+.hero-qr-box {
+  width: 88px; height: 88px; flex: none; padding: 6px;
+  background: #f6edd9; border-radius: 8px;
+}
+.hero-qr-box img { width: 100%; height: 100%; display: block; }
+.hero-qr-text h4 { font-size: 14px; color: var(--gold-hi); margin-bottom: 4px; }
+.hero-qr-text p { font-size: 12.5px; color: var(--ink2); line-height: 1.5; }
+
+/* Hero Frame Showcase */
+.hero-stage {
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  padding: 10px;
+  box-shadow: 0 28px 64px -24px rgba(0, 0, 0, .92), 0 0 0 1px rgba(255, 255, 255, .03);
+}
+.stage-screen {
+  position: relative;
+  border-radius: 10px;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  background: #090404;
+}
+.stage-screen img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.stage-cap {
+  position: absolute; left: 12px; bottom: 12px;
+  padding: 4px 11px; border-radius: 999px;
+  background: rgba(12, 6, 6, .78); backdrop-filter: blur(8px);
+  border: 1px solid var(--line);
+  font-size: 12px; color: var(--ink);
+}
+.stage-tabs {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+  margin-top: 10px;
+}
+.stage-tab {
+  padding: 7px 6px; border-radius: 8px;
+  font-size: 12.5px; color: var(--ink2);
+  background: rgba(255, 255, 255, .025);
+  border: 1px solid transparent;
+  transition: all .15s; text-align: center;
+}
+.stage-tab:hover { color: var(--ink); background: rgba(232, 192, 112, .08); }
+.stage-tab.on { border-color: var(--gold); color: var(--gold-hi); background: rgba(168, 46, 32, .22); font-weight: 600; }
+
+/* ---------- Section Common ---------- */
+.sec { padding: 72px 0; border-bottom: 1px solid rgba(232, 192, 112, .11); }
+.sec-alt { background: var(--bg2); }
+.sec-head { max-width: 680px; margin-bottom: 38px; }
+.eyebrow {
+  font-size: 12px; letter-spacing: .2em; text-transform: uppercase;
+  color: var(--gold); font-weight: 600; margin-bottom: 8px;
+}
+.sec-head h2 { font-size: clamp(24px, 3vw, 34px); color: #fff5dd; line-height: 1.25; }
+.sec-head p { margin-top: 10px; color: var(--ink2); font-size: 15.5px; }
+
+/* ---------- Modes Section ---------- */
+.modes-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
+.mode-card {
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  overflow: hidden;
+  display: flex; flex-direction: column;
+  transition: border-color .2s, transform .2s;
+}
+.mode-card:hover { border-color: var(--line-hi); transform: translateY(-2px); }
+.mode-shot { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #0a0505; }
+.mode-shot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mode-tag {
+  position: absolute; top: 12px; left: 12px;
+  padding: 4px 11px; border-radius: 999px;
+  background: rgba(16, 8, 8, .82); border: 1px solid var(--line-hi);
+  color: var(--gold-hi); font-size: 12px; font-weight: 600;
+}
+.mode-body { padding: 22px 24px 24px; flex: 1; display: flex; flex-direction: column; }
+.mode-body h3 { font-size: 21px; color: #fff3d2; }
+.mode-body .mode-desc { margin-top: 9px; color: var(--ink2); font-size: 14.5px; }
+.mode-list {
+  margin: 16px 0 0; padding: 14px 0 0; list-style: none;
+  border-top: 1px solid rgba(232, 192, 112, .14);
+  display: grid; gap: 8px; font-size: 13.8px; color: var(--ink);
+}
+.mode-list li { display: flex; gap: 9px; align-items: baseline; }
+.mode-list li::before { content: "▸"; color: var(--gold); flex: none; }
+
+/* ---------- Heroes Interactive Dossier ---------- */
+.roster-layout {
+  display: grid;
+  grid-template-columns: 330px 1fr;
+  gap: 24px;
+  align-items: start;
+}
+.roster-picker {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
+}
+.h-btn {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 10px; border-radius: 12px;
+  border: 1px solid rgba(232, 192, 112, .18);
+  background: rgba(255, 255, 255, .02);
+  text-align: left; transition: all .15s;
+}
+.h-btn:hover { border-color: var(--line-hi); background: rgba(232, 192, 112, .06); }
+.h-btn.on {
+  border-color: var(--gold);
+  background: linear-gradient(135deg, rgba(168, 46, 32, .35), rgba(32, 16, 14, .92));
+  box-shadow: 0 0 20px rgba(232, 192, 112, .15);
+}
+.h-thumb {
+  width: 44px; height: 48px; flex: none; border-radius: 8px;
+  background: radial-gradient(circle at 50% 60%, var(--h-glow, rgba(232,192,112,.25)), rgba(10,5,5,.85));
+  border: 1px solid rgba(255, 255, 255, .08);
+  overflow: hidden; display: flex; align-items: flex-end; justify-content: center;
+}
+.h-thumb img { width: 100%; height: 100%; object-fit: cover; object-position: center bottom; }
+.h-meta b { display: block; font-size: 14.5px; color: #fff4d6; line-height: 1.25; }
+.h-meta span { display: block; font-size: 11.5px; color: var(--ink3); line-height: 1.25; margin-top: 2px; }
+
+.hero-dossier {
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: linear-gradient(155deg, #21100e 0%, #140a0a 100%);
+  padding: 28px;
+  display: grid; grid-template-columns: 240px 1fr; gap: 28px;
+  align-items: center;
+  min-height: 370px;
+}
+.dossier-art {
+  position: relative; height: 310px; border-radius: 14px;
+  background: radial-gradient(circle at 50% 54%, var(--active-glow, rgba(232, 192, 112, .28)), rgba(12, 6, 6, .94) 74%);
+  border: 1px solid rgba(232, 192, 112, .24);
+  display: flex; align-items: flex-end; justify-content: center;
+  overflow: hidden;
+}
+.dossier-art img { width: 94%; height: 94%; object-fit: contain; filter: drop-shadow(0 10px 24px rgba(0, 0, 0, .75)); }
+.dossier-badge {
+  position: absolute; top: 10px; right: 10px;
+  padding: 3px 9px; border-radius: 999px;
+  font-size: 11.5px; font-weight: 600;
+  background: rgba(14, 7, 7, .82); border: 1px solid var(--line);
+  color: var(--gold);
+}
+.dossier-info .d-title { font-size: 13px; color: var(--gold); letter-spacing: .12em; }
+.dossier-info h3 { font-size: 30px; color: #fff6dc; margin-top: 4px; font-family: var(--calli); font-weight: 400; letter-spacing: .08em; }
+:lang(en) .dossier-info h3 { font-family: var(--font); font-weight: 700; letter-spacing: -.01em; }
+.dossier-info .d-blurb { margin-top: 10px; color: var(--ink2); font-size: 14.8px; line-height: 1.7; }
+.d-combo {
+  margin-top: 14px; padding: 10px 14px; border-radius: 10px;
+  background: rgba(0, 0, 0, .28); border: 1px solid rgba(232, 192, 112, .16);
+  font-size: 13px; color: var(--ink);
+}
+.d-combo span { color: var(--gold); font-weight: 600; margin-right: 6px; }
+.d-skills-label { margin-top: 16px; font-size: 12.5px; color: var(--ink3); margin-bottom: 8px; }
+.d-skills { display: flex; flex-wrap: wrap; gap: 7px; }
+.sk-chip {
+  padding: 4px 10px; border-radius: 8px; font-size: 12.5px;
+  background: rgba(255, 255, 255, .045); border: 1px solid rgba(232, 192, 112, .2);
+  color: var(--ink);
+}
+.sk-chip.ult {
+  background: linear-gradient(135deg, rgba(168, 46, 32, .45), rgba(117, 28, 19, .55));
+  border-color: var(--gold); color: var(--gold-hi); font-weight: 600;
+}
+
+/* ---------- Mechanics Grid ---------- */
+.mech-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.mech-card {
+  padding: 24px; border-radius: 14px;
+  border: 1px solid var(--line); background: var(--panel);
+}
+.mech-icon {
+  width: 38px; height: 38px; border-radius: 10px;
+  background: rgba(232, 192, 112, .12); border: 1px solid rgba(232, 192, 112, .3);
+  color: var(--gold); display: grid; place-items: center; margin-bottom: 14px;
+}
+.mech-card h3 { font-size: 17.5px; color: #fff4d6; margin-bottom: 8px; }
+.mech-card p { font-size: 14px; color: var(--ink2); line-height: 1.72; }
+
+/* ---------- Download Section ---------- */
+.dl-panel {
+  border-radius: 20px;
+  border: 1px solid var(--line-hi);
+  background: linear-gradient(145deg, #24110f 0%, #140908 100%);
+  padding: 34px;
+  display: grid; grid-template-columns: 1.25fr .75fr; gap: 32px;
+  align-items: center;
+  box-shadow: 0 24px 60px -24px rgba(0, 0, 0, .9);
+}
+.dl-top { display: flex; align-items: center; gap: 18px; }
+.dl-top img { width: 68px; height: 68px; border-radius: 16px; border: 1px solid var(--line-hi); }
+.dl-top h3 { font-size: 24px; color: #fff5da; }
+.dl-top p { font-size: 13.5px; color: var(--gold); margin-top: 3px; }
+.dl-specs {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 18px;
+  margin-top: 22px; padding: 16px 0;
+  border-top: 1px solid rgba(232, 192, 112, .16);
+  border-bottom: 1px solid rgba(232, 192, 112, .16);
+  font-size: 13.5px;
+}
+.dl-spec-k { color: var(--ink3); font-size: 12px; display: block; }
+.dl-spec-v { color: var(--ink); font-weight: 500; font-family: var(--mono); font-size: 13px; }
+.sha-box {
+  margin-top: 16px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 10px 12px; border-radius: 10px;
+  background: rgba(0, 0, 0, .35); border: 1px solid rgba(232, 192, 112, .16);
+  font-family: var(--mono); font-size: 11.5px; color: var(--ink2);
+}
+.sha-box code { overflow-wrap: anywhere; flex: 1; }
+.copy-btn {
+  padding: 4px 10px; border-radius: 6px;
+  background: rgba(232, 192, 112, .14); color: var(--gold-hi);
+  font-family: var(--font); font-size: 12px; font-weight: 600;
+}
+.copy-btn:hover { background: rgba(232, 192, 112, .26); }
+
+.dl-qr-side {
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  padding: 22px; border-radius: 14px;
+  background: rgba(12, 6, 6, .55); border: 1px solid var(--line);
+}
+.qr-card {
+  width: 158px; height: 158px; padding: 10px; border-radius: 12px;
+  background: #f6edd9;
+}
+.qr-card img { width: 100%; height: 100%; display: block; }
+.dl-qr-side b { margin-top: 12px; font-size: 14.5px; color: #fff2cc; }
+.dl-qr-side small { margin-top: 4px; font-size: 12px; color: var(--ink3); line-height: 1.55; max-width: 31ch; }
+
+.install-steps {
+  margin-top: 24px;
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+}
+.step-box {
+  padding: 16px 18px; border-radius: 12px;
+  border: 1px solid rgba(232, 192, 112, .16); background: rgba(255, 255, 255, .02);
+  font-size: 13.5px; color: var(--ink2);
+}
+.step-num { color: var(--gold); font-weight: 700; font-size: 12px; letter-spacing: .12em; display: block; margin-bottom: 4px; }
+.step-box strong { color: var(--ink); display: block; margin-bottom: 4px; }
+
+/* ---------- Footer ---------- */
+footer {
+  padding: 36px 0 46px;
+  font-size: 13.5px; color: var(--ink3);
+}
+.foot-inner { display: flex; flex-wrap: wrap; gap: 14px 26px; align-items: center; justify-content: space-between; }
+.foot-links { display: flex; gap: 18px; flex-wrap: wrap; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 960px) {
+  .hero { grid-template-columns: 1fr; padding: 40px 0 48px; }
+  .modes-grid { grid-template-columns: 1fr; }
+  .roster-layout { grid-template-columns: 1fr; }
+  .roster-picker { grid-template-columns: repeat(5, 1fr); }
+  .dl-panel { grid-template-columns: 1fr; }
+  .mech-grid, .install-steps { grid-template-columns: 1fr; }
+}
+@media (max-width: 680px) {
+  .nav .wrap { gap: 8px; }
+  .brand { font-size: 13.5px; gap: 8px; }
+  .nav-links { display: none; }
+  .brand-sub { display: none; }
+  .nav-right { margin-left: auto; gap: 6px; }
+  .back-link { padding: 4px 9px; font-size: 12px; }
+  .lang button { padding: 3px 8px; font-size: 12px; }
+  .hero h1 { font-size: clamp(27px, 7.2vw, 44px); }
+  .roster-picker { grid-template-columns: repeat(2, 1fr); }
+  .hero-dossier { grid-template-columns: 1fr; padding: 20px; }
+  .dossier-art { height: 240px; }
+  .stage-tabs { grid-template-columns: repeat(2, 1fr); }
+  .dl-panel { padding: 22px 18px; }
+  .dl-specs { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a class="brand" href="#top">
+      <img src="icon.png" alt="火柴三国群英传" />
+      <span data-i="brand">火柴三国 · 群英传</span>
+      <span class="brand-sub" data-i="brandSub">Android APK</span>
+    </a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="#modes" data-i="navModes">玩法模式</a>
+      <a href="#roster" data-i="navRoster">十位名将</a>
+      <a href="#mechanics" data-i="navMech">战斗系统</a>
+      <a href="#download" data-i="navDl">下载安装</a>
+    </nav>
+    <div class="nav-right">
+      <a class="back-link" id="back" href="../zh/projects/" data-i="back">← 作品集</a>
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" data-lang="zh" aria-pressed="true">中文</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero-bg">
+    <div class="wrap hero">
+      <div>
+        <div class="pill-badge" data-i="heroBadge">Android 单机动作手游 · v0.1.0 正式签名包</div>
+        <h1 data-i="heroTitle">火柴三国 · 群英传</h1>
+        <div class="hero-sub" data-i="heroSub">一 骑 当 千 破 黄 巾 · 擂 台 见 招 拆 群 雄</div>
+        <p class="lead" data-i="heroLead">
+          水墨剪影风三国横版动作手游。可在「破黄巾·长卷无双」中连破四阵、一骑扫清敌军，也可进入「群雄逐鹿·1v1 擂台」与 10 位三国名将三回合两胜决斗。纯单机离线运行，无广告、无内购。
+        </p>
+        <div class="cta-row">
+          <a class="btn pri" href="huochai-sanguo-qunyingzhuan.apk" download="火柴三国群英传.apk">
+            <svg class="i" viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+            <span data-i="ctaApk">下载 APK 安装包 · 14.15 MB</span>
+          </a>
+          <button type="button" class="btn ghost" id="qrToggle">
+            <svg class="i" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM18 18h3v3h-3zM18 14h3M14 18v3"/></svg>
+            <span data-i="ctaQr">手机扫码下载</span>
+          </button>
+        </div>
+
+        <div class="hero-qr-pop" id="heroQrPop" hidden>
+          <div class="hero-qr-box"><img src="qr-apk.svg" alt="APK Download QR" /></div>
+          <div class="hero-qr-text">
+            <h4 data-i="qrTitle">手机相机扫码直接下载 APK</h4>
+            <p data-i="qrHint">直连本站静态文件（14.15 MB），下载后在手机系统设置中允许当前浏览器安装即可。</p>
+          </div>
+        </div>
+
+        <div class="meta-strip">
+          <span data-i="meta1">Android 7.0+ (API 24)</span>
+          <span data-i="meta2">10 位名将 · 77 招独立技能</span>
+          <span data-i="meta3">触屏摇杆 + 弧形技能轮</span>
+          <span data-i="meta4">全程离线 · 0 广告</span>
+        </div>
+      </div>
+
+      <div class="hero-stage">
+        <div class="stage-screen">
+          <img id="stageImg" src="img/banner.webp" alt="火柴三国群英传主视觉与实机截图" />
+          <div class="stage-cap" id="stageCap">实机美术主视觉 · 关羽战吕布</div>
+        </div>
+        <div class="stage-tabs" role="tablist">
+          <button type="button" class="stage-tab on" data-shot="banner" data-i="tabBanner">主视觉</button>
+          <button type="button" class="stage-tab" data-shot="musou" data-i="tabMusou">破黄巾无双</button>
+          <button type="button" class="stage-tab" data-shot="duel" data-i="tabDuel">1v1 擂台</button>
+          <button type="button" class="stage-tab" data-shot="title" data-i="tabTitle">模式界面</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Modes Section -->
+  <section class="sec" id="modes">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="eyebrow" data-i="modesEyebrow">GAME MODES</div>
+        <h2 data-i="modesTitle">两大横版玩法：清阵无双与擂台单挑</h2>
+        <p data-i="modesDesc">打开即选，无需冗长新手教程。想要痛快清兵连斩或专注一对一拆招博弈，两秒直接开战。</p>
+      </div>
+
+      <div class="modes-grid">
+        <article class="mode-card">
+          <div class="mode-shot">
+            <img src="img/screen-musou.webp" alt="破黄巾 长卷无双 实机截图" loading="lazy" />
+            <span class="mode-tag" data-i="m1Tag">横版无双闯关</span>
+          </div>
+          <div class="mode-body">
+            <h3 data-i="m1Title">破黄巾 · 长卷无双</h3>
+            <p class="mode-desc" data-i="m1Desc">
+              千里单骑迎战黄巾大军，自东向西推进长卷战场，一路连克重重营寨与守阵武将。
+            </p>
+            <ul class="mode-list">
+              <li data-i="m1L1">四阵连续推进：黄巾哨卡 → 韩成 → 邓茂 → 大兴山程远志。</li>
+              <li data-i="m1L2">破坏路旁粮、酒、符木箱即时补血回气或获取战阵增益。</li>
+              <li data-i="m1L3">迎击瞬间点按「防」触发识破，零伤并震退周围大批黄巾军。</li>
+              <li data-i="m1L4">提供简单 / 普通 / 困难三档难度，战后统计斩杀、最高连击与甲乙丙评级。</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="mode-card">
+          <div class="mode-shot">
+            <img src="img/screen-duel.webp" alt="群雄逐鹿 1v1 擂台 实机截图" loading="lazy" />
+            <span class="mode-tag" data-i="m2Tag">1v1 格斗决胜</span>
+          </div>
+          <div class="mode-body">
+            <h3 data-i="m2Title">群雄逐鹿 · 1v1 擂台</h3>
+            <p class="mode-desc" data-i="m2Desc">
+              回归纯正横版冷兵器单挑，每局三回合两胜，拼立回距离、破盾压制与识破反打。
+            </p>
+            <ul class="mode-list">
+              <li data-i="m2L1">支持「车轮连战」连挑其余 9 位名将，或「指定单挑」任选对手与镜像战。</li>
+              <li data-i="m2L2">三回合两胜制，积攒怒气条可施放破防「无双」终结大招逆转战局。</li>
+              <li data-i="m2L3">抓准对手出招落点点击「防」触发识破：自身零掉血，并令对手短暂僵直。</li>
+              <li data-i="m2L4">每位名将拥有独立起手帧、连段路线、霸体窗与专属武器轨迹特效。</li>
+            </ul>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Heroes Section -->
+  <section class="sec sec-alt" id="roster">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="eyebrow" data-i="rosterEyebrow">HERO ROSTER · 10 GENERALS</div>
+        <h2 data-i="rosterTitle">十位名将全收录，77 招独立技各具章法</h2>
+        <p data-i="rosterDesc">无双与单挑模式均可自由选用全部 10 位武将。点击下方武将卡，查看兵器、连招与完整技能表。</p>
+      </div>
+
+      <div class="roster-layout">
+        <div class="roster-picker" id="rosterPicker" role="listbox" aria-label="Heroes"></div>
+        <div class="hero-dossier" id="heroDossier" aria-live="polite">
+          <div class="dossier-art" id="dossierArtWrap">
+            <img id="dPortrait" src="img/heroes/guan.webp" alt="关羽" />
+            <span class="dossier-badge" id="dCount">6 个技能</span>
+          </div>
+          <div class="dossier-info">
+            <div class="d-title" id="dTitle">美髯公 · 青龙偃月刀</div>
+            <h3 id="dName">关羽</h3>
+            <p class="d-blurb" id="dBlurb"></p>
+            <div class="d-combo" id="dCombo"></div>
+            <div class="d-skills-label" data-i="skillsLabel">实机技能库（金红标注为满怒「无双」必杀）：</div>
+            <div class="d-skills" id="dSkills"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Combat Mechanics -->
+  <section class="sec" id="mechanics">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="eyebrow" data-i="mechEyebrow">COMBAT & CONTROLS</div>
+        <h2 data-i="mechTitle">专为横屏触控打磨的格斗手感</h2>
+        <p data-i="mechDesc">从虚拟摇杆、弧形选技轮盘到帧级命中顿帧，一切交互围绕「一指能连招、抬手能拆招」设计。</p>
+      </div>
+      <div class="mech-grid">
+        <div class="mech-card">
+          <div class="mech-icon"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></div>
+          <h3 data-i="mc1T">弧形技能轮 · 滑动换招</h3>
+          <p data-i="mc1D">左下方向摇杆控身位，右下配「轻」「防」与可上下滑动切换的弧形技能栏，6～10 个技能不占屏幕也能快速出招。</p>
+        </div>
+        <div class="mech-card">
+          <div class="mech-icon"><svg class="i" viewBox="0 0 24 24"><path d="M12 2l7 4v6c0 5-3.5 8.8-7 10-3.5-1.2-7-5-7-10V6l7-4z"/></svg></div>
+          <h3 data-i="mc2T">识破・霸体・破防博弈</h3>
+          <p data-i="mc2D">防御不再只是挨打：抓准敌人攻击前摇点「防」可触发「识破」反制；技能自带霸体窗口与破防值，鼓励主动攻防博弈。</p>
+        </div>
+        <div class="mech-card">
+          <div class="mech-icon"><svg class="i" viewBox="0 0 24 24"><path d="M4 20L19 5M14 4h6v6M4 11l9 9"/></svg></div>
+          <h3 data-i="mc3T">火柴水墨骨骼与兵器残影</h3>
+          <p data-i="mc3D">每位武将均配有披风飘带、甲胄纹饰、神兵长度判定与定制粒子拖尾，在紧凑的 14 MB 包体内保持流畅战斗反馈。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- APK Download Section -->
+  <section class="sec sec-alt" id="download">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="eyebrow" data-i="dlEyebrow">DIRECT APK DOWNLOAD</div>
+        <h2 data-i="dlTitle">下载 Android 安装包，装上即玩</h2>
+        <p data-i="dlDesc">安装包由工程 Gradle Release 流程正式签名编译，直接托管在本页面，可核对下方 SHA-256 校验值。</p>
+      </div>
+
+      <div class="dl-panel">
+        <div>
+          <div class="dl-top">
+            <img src="img/icon-512.webp" alt="火柴三国群英传 Icon" />
+            <div>
+              <h3>火柴三国群英传.apk</h3>
+              <p data-i="dlSub">Signed Release APK · 无内购 · 无广告 · 离线运行</p>
+            </div>
+          </div>
+
+          <div class="dl-specs">
+            <div><span class="dl-spec-k" data-i="spVerK">版本号</span><span class="dl-spec-v">v0.1.0 (Build 1)</span></div>
+            <div><span class="dl-spec-k" data-i="spSizeK">安装包大小</span><span class="dl-spec-v">14.15 MB (14,840,133 B)</span></div>
+            <div><span class="dl-spec-k" data-i="spSysK">系统要求</span><span class="dl-spec-v">Android 7.0+ (API 24–35)</span></div>
+            <div><span class="dl-spec-k" data-i="spPkgK">应用包名</span><span class="dl-spec-v">com.huochai.qunying</span></div>
+          </div>
+
+          <div class="sha-box">
+            <strong>SHA-256:</strong>
+            <code id="shaCode">8c78c22a2c5dffa493a86653ca91c93447e727cfbd7c02f704e8633d1adc2306</code>
+            <button type="button" class="copy-btn" id="copySha" data-i="copySha">复制</button>
+          </div>
+
+          <div class="cta-row" style="margin-top:20px">
+            <a class="btn pri" href="huochai-sanguo-qunyingzhuan.apk" download="火柴三国群英传.apk">
+              <svg class="i" viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+              <span data-i="dlBtnNow">立即下载 APK (14.15 MB)</span>
+            </a>
+            <button type="button" class="btn ghost" id="copyLinkBtn" data-i="copyUrl">复制直链地址</button>
+          </div>
+        </div>
+
+        <div class="dl-qr-side">
+          <div class="qr-card"><img src="qr-apk.svg" alt="火柴三国群英传 APK 扫码下载" /></div>
+          <b data-i="qrCardT">手机扫码获取 APK</b>
+          <small data-i="qrCardD">指向 arvelvale.github.io/sanguo/huochai-sanguo-qunyingzhuan.apk，安卓手机浏览器扫码后即可直接保存安装。</small>
+        </div>
+      </div>
+
+      <div class="install-steps">
+        <div class="step-box">
+          <span class="step-num">STEP 01</span>
+          <strong data-i="st1T">下载 .apk 文件</strong>
+          <span data-i="st1D">点击上方下载按钮，或在手机上扫描二维码将安装包保存至「Download / 下载」目录。</span>
+        </div>
+        <div class="step-box">
+          <span class="step-num">STEP 02</span>
+          <strong data-i="st2T">允许安装未知来源应用</strong>
+          <span data-i="st2D">Android 首次侧载安装会弹窗提示信任当前浏览器或文件管理器，授权后点击安装即可。</span>
+        </div>
+        <div class="step-box">
+          <span class="step-num">STEP 03</span>
+          <strong data-i="st3T">横屏开启无双 / 单挑</strong>
+          <span data-i="st3D">进入主界面任选「破黄巾·长卷无双」或「群雄逐鹿·1v1 擂台」，点选武将即刻出战。</span>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot-inner">
+    <div>
+      <a href="../zh/projects/" id="footBack" data-i="footBack">← 返回个人作品集</a>
+      <span style="margin:0 10px;opacity:.4">·</span>
+      <span data-i="footNote">所有字体与图片资源均由本站离线托管，不发送第三方请求。</span>
+    </div>
+    <div class="foot-links">
+      <a href="#top" data-i="backTop">回到顶部 ↑</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+const I18N = {
+  zh: {
+    brand: "火柴三国 · 群英传",
+    brandSub: "Android APK",
+    navModes: "玩法模式",
+    navRoster: "十位名将",
+    navMech: "战斗系统",
+    navDl: "下载安装",
+    back: "← 作品集",
+    heroBadge: "Android 单机动作手游 · v0.1.0 正式签名包",
+    heroTitle: "火柴三国 · 群英传",
+    heroSub: "一 骑 当 千 破 黄 巾 · 擂 台 见 招 拆 群 雄",
+    heroLead: "水墨剪影风三国横版动作手游。可在「破黄巾·长卷无双」中连破四阵、一骑扫清敌军，也可进入「群雄逐鹿·1v1 擂台」与 10 位三国名将三回合两胜决斗。纯单机离线运行，无广告、无内购。",
+    ctaApk: "下载 APK 安装包 · 14.15 MB",
+    ctaQr: "手机扫码下载",
+    qrTitle: "手机相机扫码直接下载 APK",
+    qrHint: "直连本站静态文件（14.15 MB），下载后在手机系统设置中允许当前浏览器安装即可。",
+    meta1: "Android 7.0+ (API 24)",
+    meta2: "10 位名将 · 77 招独立技能",
+    meta3: "触屏摇杆 + 弧形技能轮",
+    meta4: "全程离线 · 0 广告",
+    tabBanner: "主视觉",
+    tabMusou: "破黄巾无双",
+    tabDuel: "1v1 擂台",
+    tabTitle: "模式界面",
+    modesEyebrow: "GAME MODES",
+    modesTitle: "两大横版玩法：清阵无双与擂台单挑",
+    modesDesc: "打开即选，无需冗长新手教程。想要痛快清兵连斩或专注一对一拆招博弈，两秒直接开战。",
+    m1Tag: "横版无双闯关",
+    m1Title: "破黄巾 · 长卷无双",
+    m1Desc: "千里单骑迎战黄巾大军，自东向西推进长卷战场，一路连克重重营寨与守阵武将。",
+    m1L1: "四阵连续推进：黄巾哨卡 → 韩成 → 邓茂 → 大兴山程远志。",
+    m1L2: "破坏路旁粮、酒、符木箱即时补血回气或获取战阵增益。",
+    m1L3: "迎击瞬间点按「防」触发识破，零伤并震退周围大批黄巾军。",
+    m1L4: "提供简单 / 普通 / 困难三档难度，战后统计斩杀、最高连击与甲乙丙评级。",
+    m2Tag: "1v1 格斗决胜",
+    m2Title: "群雄逐鹿 · 1v1 擂台",
+    m2Desc: "回归纯正横版冷兵器单挑，每局三回合两胜，拼立回距离、破盾压制与识破反打。",
+    m2L1: "支持「车轮连战」连挑其余 9 位名将，或「指定单挑」任选对手与镜像战。",
+    m2L2: "三回合两胜制，积攒怒气条可施放破防「无双」终结大招逆转战局。",
+    m2L3: "抓准对手出招落点点击「防」触发识破：自身零掉血，并令对手短暂僵直。",
+    m2L4: "每位名将拥有独立起手帧、连段路线、霸体窗与专属武器轨迹特效。",
+    rosterEyebrow: "HERO ROSTER · 10 GENERALS",
+    rosterTitle: "十位名将全收录，77 招独立技各具章法",
+    rosterDesc: "无双与单挑模式均可自由选用全部 10 位武将。点击下方武将卡，查看兵器、连招与完整技能表。",
+    skillsLabel: "实机技能库（金红标注为满怒「无双」必杀）：",
+    mechEyebrow: "COMBAT & CONTROLS",
+    mechTitle: "专为横屏触控打磨的格斗手感",
+    mechDesc: "从虚拟摇杆、弧形选技轮盘到帧级命中顿帧，一切交互围绕「一指能连招、抬手能拆招」设计。",
+    mc1T: "弧形技能轮 · 滑动换招",
+    mc1D: "左下方向摇杆控身位，右下配「轻」「防」与可上下滑动切换的弧形技能栏，6～10 个技能不占屏幕也能快速出招。",
+    mc2T: "识破・霸体・破防博弈",
+    mc2D: "防御不再只是挨打：抓准敌人攻击前摇点「防」可触发「识破」反制；技能自带霸体窗口与破防值，鼓励主动攻防博弈。",
+    mc3T: "火柴水墨骨骼与兵器残影",
+    mc3D: "每位武将均配有披风飘带、甲胄纹饰、神兵长度判定与定制粒子拖尾，在紧凑的 14 MB 包体内保持流畅战斗反馈。",
+    dlEyebrow: "DIRECT APK DOWNLOAD",
+    dlTitle: "下载 Android 安装包，装上即玩",
+    dlDesc: "安装包由工程 Gradle Release 流程正式签名编译，直接托管在本页面，可核对下方 SHA-256 校验值。",
+    dlSub: "Signed Release APK · 无内购 · 无广告 · 离线运行",
+    spVerK: "版本号",
+    spSizeK: "安装包大小",
+    spSysK: "系统要求",
+    spPkgK: "应用包名",
+    copySha: "复制",
+    copied: "已复制",
+    dlBtnNow: "立即下载 APK (14.15 MB)",
+    copyUrl: "复制直链地址",
+    qrCardT: "手机扫码获取 APK",
+    qrCardD: "指向 arvelvale.github.io/sanguo/huochai-sanguo-qunyingzhuan.apk，安卓手机浏览器扫码后即可直接保存安装。",
+    st1T: "下载 .apk 文件",
+    st1D: "点击上方下载按钮，或在手机上扫描二维码将安装包保存至「Download / 下载」目录。",
+    st2T: "允许安装未知来源应用",
+    st2D: "Android 首次侧载安装会弹窗提示信任当前浏览器或文件管理器，授权后点击安装即可。",
+    st3T: "横屏开启无双 / 单挑",
+    st3D: "进入主界面任选「破黄巾·长卷无双」或「群雄逐鹿·1v1 擂台」，点选武将即刻出战。",
+    footBack: "← 返回个人作品集",
+    footNote: "所有字体与图片资源均由本站离线托管，不发送第三方请求。",
+    backTop: "回到顶部 ↑",
+  },
+  en: {
+    brand: "Matchstick Three Kingdoms",
+    brandSub: "Android APK",
+    navModes: "Modes",
+    navRoster: "Roster",
+    navMech: "Combat",
+    navDl: "Download",
+    back: "← Projects",
+    heroBadge: "Offline Android Action Game · Signed v0.1.0 APK",
+    heroTitle: "Matchstick Three Kingdoms",
+    heroSub: "MUSOU CAMPAIGN · 1V1 MARTIAL ARENA",
+    heroLead: "Ink-wash stickman 2D action game for Android. Sweep through Yellow Turban armies across four scroll stages in Musou mode, or enter the Best-of-3 Heroes Duel arena across 10 generals. Runs 100% offline with zero ads or IAP.",
+    ctaApk: "Download APK · 14.15 MB",
+    ctaQr: "Scan QR on Mobile",
+    qrTitle: "Scan on Android to download APK",
+    qrHint: "Direct static APK (14.15 MB). Allow installation from your browser or file manager when prompted.",
+    meta1: "Android 7.0+ (API 24)",
+    meta2: "10 Heroes · 77 Unique Skills",
+    meta3: "Touch Joystick + Arc Skill Wheel",
+    meta4: "Offline · Zero Ads",
+    tabBanner: "Key Visual",
+    tabMusou: "Musou Stage",
+    tabDuel: "1v1 Duel",
+    tabTitle: "Title Screen",
+    modesEyebrow: "GAME MODES",
+    modesTitle: "Two 2D Modes: Army-Sweeping Musou & 1v1 Duel",
+    modesDesc: "Jump straight into battle with zero filler tutorials—sweep hordes across four battle lines or duel rivals one-on-one.",
+    m1Tag: "Side-Scrolling Musou",
+    m1Title: "Break the Yellow Turbans · Musou",
+    m1Desc: "Ride solo eastward along the hand-drawn battlefield scroll, smashing barricades and rebel commanders in sequence.",
+    m1L1: "Four-stage campaign progression: Rebel Outpost → Han Cheng → Deng Mao → Mount Daxing (Cheng Yuanzhi).",
+    m1L2: "Smash roadside Supply, Wine, and Talisman crates to recover HP, rage, and combat buffs.",
+    m1L3: "Tap Guard at impact timing to trigger Deflect—taking zero damage while staggering surrounding troops.",
+    m1L4: "Easy / Normal / Hard difficulties with post-match kill count, max combo, and A/B/C rank summary.",
+    m2Tag: "Best-of-3 Martial Duel",
+    m2Title: "Heroes Duel · 1v1 Arena",
+    m2Desc: "Classic weapon spacing and footsies duel. Best of 3 rounds rewarding spacing, guard-break pressure, and timely deflects.",
+    m2L1: "Play the 9-fight Gauntlet Ladder or pick any single matchup among all 10 heroes (including mirror matches).",
+    m2L2: "Best of 3 rounds: build rage to unleash unblockable Musou finishers that turn rounds around.",
+    m2L3: "Timed Guard Deflect negates hit damage cleanly and leaves attackers staggered and wide open.",
+    m2L4: "Distinct startup frames, combo strings, super-armor windows, and weapon slash trails per general.",
+    rosterEyebrow: "HERO ROSTER · 10 GENERALS",
+    rosterTitle: "10 Playable Heroes, 77 Distinct Martial Skills",
+    rosterDesc: "Every hero is playable in both Musou and 1v1 Duel modes. Select any general below to inspect their weapon, combos, and full skill kit.",
+    skillsLabel: "Verified in-APK skills (gold highlight indicates full-rage Musou ultimate):",
+    mechEyebrow: "COMBAT & CONTROLS",
+    mechTitle: "Tuned for Responsive Landscape Touch Play",
+    mechDesc: "Designed around comfortable thumb controls—arc skill wheel selection, directional footsies, and crisp hitstop feedback.",
+    mc1T: "Touch Joystick & Arc Skill Wheel",
+    mc1D: "Left virtual stick controls footing while right buttons trigger Light attacks, timed Guard/Deflect, and a swipeable arc skill wheel holding 6–10 hero skills.",
+    mc2T: "Deflect, Super Armor & Guard Break",
+    mc2D: "Defense rewards timing: tap Guard on strike to stagger attackers. Skills carry super-armor windows and guard pressure to keep duels tense.",
+    mc3T: "Ink-Wash Stickman Rig & Weapon Trails",
+    mc3D: "Custom capes, armor plates, weapon reach physics, and stylized slash sparks pack smooth 2D combat into a compact 14 MB build.",
+    dlEyebrow: "DIRECT APK DOWNLOAD",
+    dlTitle: "Install the Android APK Directly",
+    dlDesc: "Compiled as a signed Gradle release build and hosted right on this page, alongside its verifiable SHA-256 checksum.",
+    dlSub: "Signed Release APK · Zero IAP · Zero Ads · Offline",
+    spVerK: "Version",
+    spSizeK: "APK Size",
+    spSysK: "Requires",
+    spPkgK: "Package ID",
+    copySha: "Copy",
+    copied: "Copied",
+    dlBtnNow: "Download APK Now (14.15 MB)",
+    copyUrl: "Copy Direct URL",
+    qrCardT: "Scan to Get APK on Phone",
+    qrCardD: "Points to arvelvale.github.io/sanguo/huochai-sanguo-qunyingzhuan.apk for direct Android download.",
+    st1T: "Download the .apk file",
+    st1D: "Use the button above or scan the QR code on Android to save the package to your Downloads folder.",
+    st2T: "Allow unknown app installation",
+    st2D: "When installing outside a store for the first time, grant permission to your browser or file manager.",
+    st3T: "Pick Musou or 1v1 Duel",
+    st3D: "Hold landscape, choose either Break the Yellow Turbans or 1v1 Arena, select any of the 10 generals, and fight.",
+    footBack: "← Back to Projects",
+    footNote: "All fonts and artwork are self-hosted with zero third-party network requests.",
+    backTop: "Back to top ↑",
+  }
+};
+
+const SHOTS = {
+  banner: {
+    src: "img/banner.webp",
+    capZh: "实机美术主视觉 · 关羽战吕布",
+    capEn: "Key Visual · Guan Yu vs. Lv Bu",
+  },
+  musou: {
+    src: "img/screen-musou.webp",
+    capZh: "破黄巾·长卷无双 · 触屏弧形技能轮",
+    capEn: "Break the Yellow Turbans · Musou & Touch Arc Wheel",
+  },
+  duel: {
+    src: "img/screen-duel.webp",
+    capZh: "群雄逐鹿·1v1 擂台 · 关羽对阵刘备",
+    capEn: "Heroes Duel 1v1 Arena · Guan Yu vs. Liu Bei",
+  },
+  title: {
+    src: "img/screen-title.webp",
+    capZh: "主界面 · 无双闯关与单挑擂台入口",
+    capEn: "Title Screen · Musou & 1v1 Arena Selection",
+  }
+};
+
+const HEROES = [
+  {
+    id: "guan",
+    glow: "rgba(62, 198, 128, .35)",
+    nameZh: "关羽", nameEn: "Guan Yu",
+    titleZh: "美髯公 · 青龙偃月刀", titleEn: "Lord of the Long Beard · Crescent Blade",
+    blurbZh: "武圣御刀：正面架挡反制，拖刀蓄威暴斩，千里断岳锁敌破盾。",
+    blurbEn: "Martial Saint mastery: deflect frontal strikes, charge dragging cleaves, and shatter shields from range.",
+    comboZh: "横扫 → 挑袍斜撩 → 拖刀断月　｜　重击：青龙破风",
+    comboEn: "Sweep → Upward Slant → Drag Cleave  |  Heavy: Green Dragon Gale",
+    skills: ["单刀·御锋", "翠浪·掠阵", "拖刀·回马斩", "青龙·偃月擒龙", "千里单骑·断岳", "无双·威震华夏"]
+  },
+  {
+    id: "zhao",
+    glow: "rgba(130, 210, 255, .36)",
+    nameZh: "赵云", nameEn: "Zhao Yun",
+    titleZh: "常山虎将 · 亮银龙胆枪·青釭剑", titleEn: "Tiger of Changshan · Dragon Gall Spear & Qinggang Sword",
+    blurbZh: "身法迅捷，连刺如银龙；盘枪架招，七进七出破阵。",
+    blurbEn: "Swift spear footwork, multi-thrust chains, defensive spear whirl, and screen-crossing Seven-In Seven-Out ultimate.",
+    comboZh: "疾刺 → 旋挑 → 贯刺　｜　重击：银龙破阵",
+    comboEn: "Rapid Thrust → Whirl Lift → Impale  |  Heavy: Silver Dragon Breaker",
+    skills: ["白龙·游云刺", "银龙闪", "白龙·盘枪", "回马望月", "龙牙七星", "青釭·断锋", "龙胆七式", "七进七出"]
+  },
+  {
+    id: "lv",
+    glow: "rgba(255, 86, 58, .38)",
+    nameZh: "吕布", nameEn: "Lv Bu",
+    titleZh: "虓虎战神 · 方天画戟", titleEn: "Flying General · Sky Piercer Halberd",
+    blurbZh: "力压群雄，戟围最广；踏破唤盾攻敌吸血，赤兔奔袭重击飞敌。",
+    blurbEn: "Longest melee arc in the roster: summon crimson lifesteal wards, armor-break with Red Hare charges, and slam the ground.",
+    comboZh: "横掠 → 上戟挑 → 裂地斩　｜　重击：霸王重戟",
+    comboEn: "Wide Sweep → Halberd Lift → Earth Split  |  Heavy: Tyrant Crush",
+    skills: ["方天·裂空", "戟影·追星", "鬼神·踏破", "镇八荒", "赤兔·奔袭", "鬼神八戟", "天下无双"]
+  },
+  {
+    id: "liu",
+    glow: "rgba(246, 206, 98, .36)",
+    nameZh: "刘备", nameEn: "Liu Bei",
+    titleZh: "仁德之君 · 双股剑", titleEn: "Benevolent Lord · Twin Swords",
+    blurbZh: "出手最快，连招流畅；飞剑远射，大招交叉冲斩。",
+    blurbEn: "Fastest startup frames and fluid twin-blade chains with flying-sword zoning and crisscrossing ultimate slashes.",
+    comboZh: "斜劈 → 上撩 → 平刺　｜　重击：双剑齐劈",
+    comboEn: "Diagonal Cut → Rising Slash → Twin Thrust  |  Heavy: Twin-Edge Cleave",
+    skills: ["墨痕箭", "飞剑", "十字斩", "仁德护阵", "残影剑舞", "双股·顾应", "百步惊鸿", "双股·燕返", "交叉冲斩"]
+  },
+  {
+    id: "zhang",
+    glow: "rgba(255, 138, 48, .38)",
+    nameZh: "张飞", nameEn: "Zhang Fei",
+    titleZh: "燕人 · 丈八蛇矛", titleEn: "Roaring Champion of Yan · Serpent Spear",
+    blurbZh: "重拳出击，连刺压制；火月牙隔空，大招贯穿。",
+    blurbEn: "Highest skill count (10 moves) built for relentless pressure: fiery waves, multi-hit serpent thrusts, and war-cry shockwaves.",
+    comboZh: "直刺 → 三连刺 → 横扫　｜　重击：跃砸",
+    comboEn: "Direct Thrust → Triple Jab → Wide Sweep  |  Heavy: Leap Slam",
+    skills: ["火月牙", "蛇矛连刺", "怒吼", "惊雷踏", "火矛突刺", "火环震地", "火爆", "七连刺·反扫", "怒震八荒", "贯穿"]
+  },
+  {
+    id: "jiao",
+    glow: "rgba(182, 114, 255, .36)",
+    nameZh: "张角", nameEn: "Zhang Jiao",
+    titleZh: "大贤良师 · 九节杖·黄天雷符", titleEn: "Great Teacher · Staff & Lightning Talismans",
+    blurbZh: "符箓牵制，定阵引雷；御符护身，黄天五雷诀轰杀。",
+    blurbEn: "Arcane zoner with tracking talisman arrays, binding lightning seals, protective dome shields, and Five Thunders barrage.",
+    comboZh: "杖击 → 紫电弧 → 震雷引　｜　重击：天雷击",
+    comboEn: "Staff Strike → Violet Arc → Thunder Draw  |  Heavy: Heaven Bolt",
+    skills: ["黄天·雷符", "黄天·引雷", "太平·御符", "黄天·雷锁", "天罡·五雷", "八符连爆", "黄天法阵", "黄天五雷诀"]
+  },
+  {
+    id: "sun",
+    glow: "rgba(255, 116, 78, .36)",
+    nameZh: "孙坚", nameEn: "Sun Jian",
+    titleZh: "江东猛虎 · 古锭刀", titleEn: "Tiger of Jiangdong · Ancient Sabre",
+    blurbZh: "短刀突进，连扑与六连刀气撕裂爆伤；虎魄噬敌破军。",
+    blurbEn: "Ferocious rushdown brawler featuring lock-on tiger pounces, surging wave blades, and low-HP execution bursts.",
+    comboZh: "低切 → 上挑 → 横斩　｜　重击：猛虎劈山",
+    comboEn: "Low Cut → Upper Slash → Horizontal Cleave  |  Heavy: Tiger Mountain Split",
+    skills: ["虎步迫阵", "古锭·裂牙", "猛虎劈岳", "虎啸震慑", "狂虎连扑", "江东破军斩", "古锭·连刃", "虎魄吞岳"]
+  },
+  {
+    id: "dong",
+    glow: "rgba(220, 70, 52, .36)",
+    nameZh: "董卓", nameEn: "Dong Zhuo",
+    titleZh: "暴虐太师 · 赤炉大刀", titleEn: "Tyrant Grand Preceptor · Crimson Furnace Blade",
+    blurbZh: "重甲霸体，坚甲硬抗；赤炉地火，凶威擒拿焚城。",
+    blurbEn: "Armored juggernaut trading hits via super-armor shield marches, hook grabs, and erupting furnace fire waves.",
+    comboZh: "沉砍 → 短肩重推 → 重斜劈　｜　重击：暴君碾压",
+    comboEn: "Heavy Chop → Shoulder Ram → Crushing Cleave  |  Heavy: Tyrant Trample",
+    skills: ["坚甲前压", "赤炉重踏", "赤焰重斩", "金狮护体", "凶威擒拿", "横扫千军·火浪", "焚城·赤炉"]
+  },
+  {
+    id: "zhu",
+    glow: "rgba(235, 178, 76, .35)",
+    nameZh: "朱儁", nameEn: "Zhu Jun",
+    titleZh: "右中郎将 · 红缨长枪·黑金战弓", titleEn: "Imperial General · Red-Tassel Spear & War Bow",
+    blurbZh: "枪弓双修：远弓近枪切换，惊鸿越阵脱困、旋枪护壁反打、赤金火凤贯阵。",
+    blurbEn: "Hybrid spear-and-bow specialist switching between piercing arrows, vaulting escapes, and anti-projectile spear spins.",
+    comboZh: "瞬矢 → 连珠 → 撤步重矢　｜　重击：重枪破阵",
+    comboEn: "Snap Arrow → Volley → Backstep Power Shot  |  Heavy: Heavy Spear Thrust",
+    skills: ["破缝穿心箭", "惊鸿·越阵换位", "回马尾刃·卸锋", "撑枪翻身·离弦", "落羽封路", "赤缨·旋枪护壁", "金枪挑阵·连环矢", "穿阵·一线天"]
+  },
+  {
+    id: "zhuge",
+    glow: "rgba(116, 212, 224, .35)",
+    nameZh: "诸葛亮", nameEn: "Zhuge Liang",
+    titleZh: "卧龙先生 · 鹅毛羽扇·八卦阵图", titleEn: "Sleeping Dragon · Feather Fan & Bagua Array",
+    blurbZh: "羽扇风刃远程压制，玄冰天霜控场冻结，奇门遁甲与七星天雷联动。",
+    blurbEn: "Strategist controller chaining frost freezes, Big Dipper star-lightning, Bagua shields, and invulnerable decoy blinks.",
+    comboZh: "羽扇风刃 → 双岚交羽 → 八卦破罡　｜　重击：乾坤震印",
+    comboEn: "Wind Blade → Twin Gale → Bagua Seal  |  Heavy: Qiankun Tremor",
+    skills: ["解风·折影", "玄冰·天霜坠", "奇门·遁甲步", "东风·借势护军", "七星·天霜落雷", "八阵·回天路"]
+  }
+];
+
+let activeHero = "guan";
+let activeShot = "banner";
+
+function renderStage() {
+  const L = window.SG_LANG;
+  const s = SHOTS[activeShot];
+  document.getElementById("stageImg").src = s.src;
+  document.getElementById("stageCap").textContent = L === "zh" ? s.capZh : s.capEn;
+  document.querySelectorAll(".stage-tab").forEach(b => b.classList.toggle("on", b.dataset.shot === activeShot));
+}
+
+function renderPicker() {
+  const L = window.SG_LANG;
+  const box = document.getElementById("rosterPicker");
+  box.replaceChildren();
+  HEROES.forEach(h => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "h-btn" + (h.id === activeHero ? " on" : "");
+    btn.style.setProperty("--h-glow", h.glow);
+    btn.setAttribute("role", "option");
+    btn.setAttribute("aria-selected", String(h.id === activeHero));
+    btn.innerHTML = `
+      <span class="h-thumb"><img src="img/heroes/${h.id}.webp" alt="${L === 'zh' ? h.nameZh : h.nameEn}" loading="lazy" /></span>
+      <span class="h-meta"><b>${L === 'zh' ? h.nameZh : h.nameEn}</b><span>${h.skills.length} ${L === 'zh' ? '招' : 'skills'}</span></span>
+    `;
+    btn.onclick = () => { activeHero = h.id; renderPicker(); renderDossier(); };
+    box.appendChild(btn);
+  });
+}
+
+function renderDossier() {
+  const L = window.SG_LANG;
+  const h = HEROES.find(x => x.id === activeHero) || HEROES[0];
+  document.getElementById("dossierArtWrap").style.setProperty("--active-glow", h.glow);
+  const portrait = document.getElementById("dPortrait");
+  portrait.src = `img/heroes/${h.id}.webp`;
+  portrait.alt = L === "zh" ? h.nameZh : h.nameEn;
+  document.getElementById("dCount").textContent = L === "zh" ? `${h.skills.length} 个技能` : `${h.skills.length} Skills`;
+  document.getElementById("dTitle").textContent = L === "zh" ? h.titleZh : h.titleEn;
+  document.getElementById("dName").textContent = L === "zh" ? h.nameZh : h.nameEn;
+  document.getElementById("dBlurb").textContent = L === "zh" ? h.blurbZh : h.blurbEn;
+
+  const comboEl = document.getElementById("dCombo");
+  comboEl.innerHTML = `<span>${L === "zh" ? "基础连招：" : "Combo:"}</span>${L === "zh" ? h.comboZh : h.comboEn}`;
+
+  const skBox = document.getElementById("dSkills");
+  skBox.replaceChildren();
+  h.skills.forEach((sk, idx) => {
+    const span = document.createElement("span");
+    const isUlt = idx === h.skills.length - 1;
+    span.className = "sk-chip" + (isUlt ? " ult" : "");
+    span.textContent = isUlt ? (L === "zh" ? `★ 无双：${sk}` : `★ Ult: ${sk}`) : sk;
+    skBox.appendChild(span);
+  });
+}
+
+function applyLang(L) {
+  window.SG_LANG = L;
+  document.documentElement.lang = L === "zh" ? "zh-CN" : "en";
+  document.querySelectorAll("[data-i]").forEach(el => {
+    const k = el.dataset.i;
+    if (I18N[L][k] !== undefined) el.textContent = I18N[L][k];
+  });
+  document.title = L === "zh"
+    ? "火柴三国 · 群英传 — 水墨横版动作格斗手游（Android APK 下载）"
+    : "Matchstick Three Kingdoms — Offline Android Action APK";
+  document.querySelector('meta[name="description"]').content = L === "zh"
+    ? "火柴人水墨三国横版动作手游。包含「破黄巾·长卷无双」闯关与「群雄逐鹿·1v1 擂台」单挑，10 位三国名将、77 招独立技能与精准识破反制，提供 Android APK 直装包。"
+    : "Ink-wash stickman Three Kingdoms 2D action game for Android featuring Musou stages, 1v1 Duel Arena, 10 generals, and direct APK download.";
+  const backHref = L === "zh" ? "../zh/projects/" : "../en/projects/";
+  document.getElementById("back").href = backHref;
+  document.getElementById("footBack").href = backHref;
+  document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === L)));
+  try { localStorage.setItem("sanguo.lang", L); } catch {}
+  renderStage();
+  renderPicker();
+  renderDossier();
+}
+
+document.querySelectorAll(".stage-tab").forEach(b => {
+  b.addEventListener("click", () => { activeShot = b.dataset.shot; renderStage(); });
+});
+
+document.getElementById("qrToggle").addEventListener("click", () => {
+  const pop = document.getElementById("heroQrPop");
+  pop.hidden = !pop.hidden;
+});
+
+document.getElementById("copySha").addEventListener("click", async () => {
+  const btn = document.getElementById("copySha");
+  const txt = document.getElementById("shaCode").textContent.trim();
+  try {
+    await navigator.clipboard.writeText(txt);
+    btn.textContent = I18N[window.SG_LANG].copied;
+    setTimeout(() => { btn.textContent = I18N[window.SG_LANG].copySha; }, 1600);
+  } catch {}
+});
+
+document.getElementById("copyLinkBtn").addEventListener("click", async () => {
+  const btn = document.getElementById("copyLinkBtn");
+  const url = new URL("huochai-sanguo-qunyingzhuan.apk", location.href).href;
+  try {
+    await navigator.clipboard.writeText(url);
+    btn.textContent = I18N[window.SG_LANG].copied;
+    setTimeout(() => { btn.textContent = I18N[window.SG_LANG].copyUrl; }, 1600);
+  } catch {}
+});
+
+document.querySelectorAll(".lang button").forEach(b => {
+  b.addEventListener("click", () => applyLang(b.dataset.lang));
+});
+
+const nav = document.getElementById("nav");
+addEventListener("scroll", () => nav.classList.toggle("scrolled", scrollY > 8), { passive: true });
+
+applyLang(window.SG_LANG);
+</script>
+</body>
+</html>
