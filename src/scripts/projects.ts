@@ -55,6 +55,16 @@ export function getProjects(lang: Lang): Project[] {
       logo: '/projects/tidyhome.png',
     },
     {
+      name: 'AI Resume Editor',
+      url: 'https://arvelvale.github.io/ai-resume-editor/',
+      domain: 'arvelvale.github.io/ai-resume-editor',
+      desc: t(lang, 'projects.aire.desc'),
+      category: t(lang, 'projects.cat.tool'),
+      year: '2026',
+      stack: ['Python', 'HTMLParser', 'Chromium', 'MIT'],
+      logo: '/projects/ai-resume-editor.png',
+    },
+    {
       name: lang === 'zh' ? '这个博客' : 'This blog',
       url: 'https://github.com/arvelvale/arvelvale.github.io',
       domain: 'github.com/arvelvale',

@@ -79,6 +79,11 @@ const dict: Record<string, { zh: string; en: string }> = {
     en: 'Sorts the scattered icons on an Android home screen into category folders. It reads the real home screen and simulates finger drags through the accessibility service, fully offline, with a volume key to stop. In development; reading and dragging are verified on a OnePlus 13 / ColorOS.',
   },
   'projects.cat.android': { zh: '安卓应用', en: 'Android app' },
+  'projects.cat.tool': { zh: '效率工具', en: 'Dev tool' },
+  'projects.aire.desc': {
+    zh: '专为 AI 生成的 HTML 简历设计的无损可视化微调与 A4 PDF / 逐页图片导出器：点页面文字直接改，保存时按字符偏移切片替换而不重写 DOM，支持任意目录与跨平台。MIT 开源。',
+    en: 'A lossless visual text editor and A4 PDF / page-image exporter for AI-generated HTML resumes. Click any text to edit and patch only modified byte slices without rewriting the DOM. Cross-platform, works in any directory, MIT licensed.',
+  },
   'projects.elsewhere': { zh: '也可以在别处找到我', en: 'Elsewhere' },
   'projects.twitter': { zh: 'X', en: 'X' },
   'projects.xhs': { zh: '小红书', en: 'Xiaohongshu' },
