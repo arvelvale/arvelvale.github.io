@@ -89,6 +89,10 @@ const dict: Record<string, { zh: string; en: string }> = {
     zh: '火柴人水墨三国横版动作手游。包含「破黄巾」长卷无双闯关与「群雄逐鹿」1v1 擂台单挑，10 位名将 77 招独立技能与精准识破反制，支持 Android APK 直装下载。',
     en: 'Ink-wash stickman Three Kingdoms 2D action game for Android. Features "Break the Yellow Turbans" Musou stages and 1v1 "Heroes Duel" arena across 10 generals and 77 unique skills, with direct APK download.',
   },
+  'projects.xiaoshao.desc': {
+    zh: '冰箱里有什么，今晚就做什么。支持拍照识冰箱与体检报告解析，结合身材指标和化验单自动过滤忌口、改写烹饪步骤并推荐家常菜；做好后一键扣库存兼记一餐。覆盖 Web 与 React Native 原生客户端。',
+    en: 'Cook what is in your fridge tonight. Combines photo-based pantry scanning and medical checkup report parsing to filter ingredients, adapt cooking steps to your health metrics, and deduct inventory once a meal is cooked across Web and React Native.',
+  },
   'projects.elsewhere': { zh: '也可以在别处找到我', en: 'Elsewhere' },
   'projects.twitter': { zh: 'X', en: 'X' },
   'projects.xhs': { zh: '小红书', en: 'Xiaohongshu' },

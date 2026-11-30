@@ -94,6 +94,16 @@ export function getProjects(lang: Lang): Project[] {
       stack: ['TypeScript', 'Canvas 2D', 'Capacitor', 'Android APK'],
       logo: '/projects/sanguo.png',
     },
+    {
+      name: lang === 'zh' ? '小勺' : 'XiaoShao',
+      url: 'https://xiaoshaoapp.cn',
+      domain: 'xiaoshaoapp.cn',
+      desc: t(lang, 'projects.xiaoshao.desc'),
+      category: t(lang, 'projects.cat.ai'),
+      year: '2026',
+      stack: ['React', 'React Native', 'Flask', 'AI Agent'],
+      logo: '/projects/xiaoshao.png',
+    },
   ];
 }
 
