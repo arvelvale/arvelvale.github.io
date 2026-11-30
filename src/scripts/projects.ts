@@ -84,6 +84,16 @@ export function getProjects(lang: Lang): Project[] {
       stack: ['React Native', 'Expo', 'FastAPI', 'PostgreSQL'],
       logo: '/projects/qiguang.png',
     },
+    {
+      name: lang === 'zh' ? '火柴三国群英传' : 'Matchstick Three Kingdoms',
+      url: lang === 'zh' ? '/sanguo/' : '/sanguo/?lang=en',
+      domain: 'arvelvale.github.io/sanguo',
+      desc: t(lang, 'projects.sanguo.desc'),
+      category: t(lang, 'projects.cat.game'),
+      year: '2026',
+      stack: ['TypeScript', 'Canvas 2D', 'Capacitor', 'Android APK'],
+      logo: '/projects/sanguo.png',
+    },
   ];
 }
 

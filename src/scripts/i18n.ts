@@ -84,6 +84,11 @@ const dict: Record<string, { zh: string; en: string }> = {
     zh: '专为 AI 生成的 HTML 简历设计的无损可视化微调与 A4 PDF / 逐页图片导出器：点页面文字直接改，保存时按字符偏移切片替换而不重写 DOM，支持任意目录与跨平台。MIT 开源。',
     en: 'A lossless visual text editor and A4 PDF / page-image exporter for AI-generated HTML resumes. Click any text to edit and patch only modified byte slices without rewriting the DOM. Cross-platform, works in any directory, MIT licensed.',
   },
+  'projects.cat.game': { zh: '动作手游', en: 'Action game' },
+  'projects.sanguo.desc': {
+    zh: '火柴人水墨三国横版动作手游。包含「破黄巾」长卷无双闯关与「群雄逐鹿」1v1 擂台单挑，10 位名将 77 招独立技能与精准识破反制，支持 Android APK 直装下载。',
+    en: 'Ink-wash stickman Three Kingdoms 2D action game for Android. Features "Break the Yellow Turbans" Musou stages and 1v1 "Heroes Duel" arena across 10 generals and 77 unique skills, with direct APK download.',
+  },
   'projects.elsewhere': { zh: '也可以在别处找到我', en: 'Elsewhere' },
   'projects.twitter': { zh: 'X', en: 'X' },
   'projects.xhs': { zh: '小红书', en: 'Xiaohongshu' },
