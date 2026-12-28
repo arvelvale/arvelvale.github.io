@@ -1,14 +1,16 @@
 ---
+import { countWords, readingMinutes as estimateMinutes } from '../scripts/reading';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { getCollection } from 'astro:content';
 import { getRelativeLocaleUrl } from 'astro:i18n';
-import { t, type Lang } from '../scripts/i18n';
-import { getProjects, coverSeed } from '../scripts/projects';
-import PostCover from '../components/PostCover.astro';
+import { defaultLang, t, type Lang } from '../scripts/i18n';
+import { getProjects } from '../scripts/projects';
+import LocalIcon from '../components/LocalIcon.astro';
+import GoldWaves from '../components/GoldWaves.astro';
 
-const lang = (Astro.currentLocale ?? 'en') as Lang;
+const lang = (Astro.currentLocale ?? defaultLang) as Lang;
 
 const posts = (await getCollection('blog'))
   .filter((post) => (post.data.lang ?? 'zh') === lang)
@@ -18,7 +20,13 @@ const featuredPosts = posts.slice(0, 3);
 const morePosts = posts.slice(3, 9);
 const projects = getProjects(lang).slice(0, 3);
 const latest = posts[0]?.data.pubDate;
-const minutes = (p: (typeof posts)[number]) => Math.max(1, Math.ceil((p.body?.length || 800) / 420));
+const minutes = (p: (typeof posts)[number]) => estimateMinutes(countWords(p.body));
+function excerpt(post: (typeof posts)[number]) {
+  return post.data.description?.trim() || post.body.split(/\n\s*\n/)
+    .map((line) => line.trim())
+    .find((line) => line && !/^(#|!|>|```|<)/.test(line))
+    ?.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/[*_`]/g, '').slice(0, 180);
+}
 const postCount = posts.length;
 
 const categoryMap = posts.reduce((acc, post) => {
@@ -38,10 +46,7 @@ const tagMap = posts.reduce((acc, post) => {
   }
   return acc;
 }, new Map<string, number>());
-const tags = Array.from(tagMap.entries())
-  .map(([name, count]) => ({ name, count }))
-  .sort((a, b) => b.count - a.count);
-const tagCount = tags.length;
+const tagCount = tagMap.size;
 
 function formatDot(date: Date): string {
   const m = String(date.getMonth() + 1).padStart(2, '0');
@@ -50,141 +55,54 @@ function formatDot(date: Date): string {
 }
 ---
 
-<BaseLayout title="首页" titleKey="nav.home" description="Thoughts on AI, Building, Markets, and Life.">
+<BaseLayout title="首页" titleKey="nav.home" description={t(lang, 'home.intro')}>
   <Header />
-
   <main class="flex-1">
-    <!-- Hero：巨型名字 + 取景框头像 -->
-    <section class="grid-paper border-b border-line">
-      <div class="mx-auto grid w-full max-w-6xl items-center gap-14 px-6 pb-20 pt-14 md:py-24 lg:grid-cols-[minmax(0,1.618fr)_minmax(0,1fr)] lg:gap-14">
-        <div>
-          <p class="font-mono text-[11px] uppercase tracking-[0.2em] text-ember">
-            <span aria-hidden="true" class="mr-2 inline-block h-1.5 w-1.5 rounded-full bg-ember"></span>{t(lang, 'home.hero.eyebrow')}
-          </p>
-          <h1 class="mt-5 text-glow font-serif pr-3 text-[clamp(48px,8.6vw,128px)] font-black leading-[1.05] tracking-tight">
-            ArvelVale
-          </h1>
-          <p class="mt-7 max-w-lg font-kai text-lg leading-8 text-ink-soft">{t(lang, 'home.intro')}</p>
-          <p class="mt-2 font-mono text-[13px] tracking-wide text-ink-faint">{t(lang, 'home.tagline')}</p>
-          <div class="mt-9 flex flex-wrap gap-3">
-            <a
-              href={getRelativeLocaleUrl(lang, '/blog')}
-              class="rounded border border-ink bg-ink px-5 py-2.5 text-sm text-paper transition-colors hover:border-ember hover:bg-ember"
-            >
-              {t(lang, 'home.hero.readPosts')} →
-            </a>
-            <a
-              href={getRelativeLocaleUrl(lang, '/projects')}
-              class="rounded border border-ink px-5 py-2.5 text-sm text-ink transition-colors hover:border-ember hover:text-ember"
-            >
-              {t(lang, 'home.hero.seeProjects')} →
-            </a>
-          </div>
-        </div>
-
-        <div class="relative mx-auto aspect-square w-full max-w-[340px]">
-          <div class="orbit orbit-3" aria-hidden="true"></div>
-          <div class="orbit orbit-2" aria-hidden="true"></div>
-          <div class="orbit" aria-hidden="true"></div>
-          <img
-            src="/avatar.webp"
-            alt="ArvelVale"
-            class="absolute inset-[7%] h-[86%] w-[86%] rounded-full object-cover shadow-[0_0_60px_rgba(74,222,238,0.28)] ring-1 ring-ember/40"
-          />
-          <p class="absolute -bottom-9 left-1/2 w-max -translate-x-1/2 font-mono text-[10px] uppercase tracking-[0.2em] text-ink-faint">
-            {t(lang, 'home.hero.subject')} // ARVELVALE · DEV · AI · WRITING
-          </p>
-        </div>
+    <section class="hero">
+      <GoldWaves />
+      <p class="byline font-serif">{t(lang, 'home.hero.eyebrow')}</p>
+      <h1>ArvelVale</h1>
+      <p class="intro">{t(lang, 'home.intro')}</p>
+      <div class="actions">
+        <a class="primary" href={getRelativeLocaleUrl(lang, '/blog')}>
+          <LocalIcon name="book-open" class="h-[18px] w-[18px]" />
+          {t(lang, 'home.hero.readPosts')}
+        </a>
+        <a href={getRelativeLocaleUrl(lang, '/projects')}>
+          <LocalIcon name="layers" class="h-[18px] w-[18px]" />
+          {t(lang, 'home.hero.seeProjects')}
+        </a>
       </div>
-
-      <!-- 信号条：三个大数字 -->
-      <div class="border-t border-line bg-paper/70">
-        <dl class="mx-auto grid w-full max-w-6xl grid-cols-2 gap-y-4 px-6 py-6 sm:grid-cols-4">
-          <div>
-            <dd class="font-serif text-3xl font-bold tabular-nums text-ink">{postCount}</dd>
-            <dt class="mt-0.5 text-xs text-ink-faint">{t(lang, 'home.stats.posts')}</dt>
-          </div>
-          <div>
-            <dd class="font-serif text-3xl font-bold tabular-nums text-ink">{categoryCount}</dd>
-            <dt class="mt-0.5 text-xs text-ink-faint">{t(lang, 'home.stats.categories')}</dt>
-          </div>
-          <div>
-            <dd class="font-serif text-3xl font-bold tabular-nums text-ink">{tagCount}</dd>
-            <dt class="mt-0.5 text-xs text-ink-faint">{t(lang, 'home.stats.tags')}</dt>
-          </div>
-          <div>
-            <dd class="font-mono text-base font-medium tabular-nums text-ink sm:pt-2">{latest ? formatDot(latest) : '—'}</dd>
-            <dt class="mt-1 text-xs text-ink-faint">{t(lang, 'home.latestUpdate')}</dt>
-          </div>
-        </dl>
-      </div>
+      <a class="down" href="#recent" aria-label={t(lang, 'home.recent')}>
+        <LocalIcon name="chevron-down" class="h-6 w-6" />
+      </a>
     </section>
 
-    <!-- 关键词走马灯 -->
-    <div class="overflow-hidden border-b border-line bg-paper-deep py-3" aria-hidden="true">
-      <div class="marquee-track font-mono text-[12px] uppercase tracking-[0.18em] text-ink-faint">
-        {[0, 1].map(() => (
-          <span class="shrink-0 whitespace-nowrap pr-12">{t(lang, 'home.marquee')} · </span>
-        ))}
-      </div>
-    </div>
-
-    <div class="mx-auto w-full max-w-6xl px-6">
-      <!-- 精选：一大两小 -->
-      <section class="reveal pt-16" aria-labelledby="featured-heading">
-        <div class="flex items-end justify-between gap-4">
-          <div>
-            <p class="font-mono text-[11px] uppercase tracking-[0.2em] text-ember">01 / {t(lang, 'home.recent')}</p>
-            <h2 id="featured-heading" class="mt-2 font-serif text-3xl font-bold text-ink md:text-4xl">{t(lang, 'home.featured')}</h2>
-          </div>
-          <a href={getRelativeLocaleUrl(lang, '/blog')} class="group shrink-0 text-[13px] text-ink-faint transition-colors hover:text-ember">
-            {t(lang, 'home.allPosts')}
-            <span aria-hidden="true" class="inline-block transition-transform group-hover:translate-x-0.5">→</span>
+    <div class="mx-auto w-full max-w-6xl px-5 sm:px-6">
+      <section id="recent" class="pt-9 sm:pt-12" aria-labelledby="featured-heading">
+        <div class="section-head">
+          <LocalIcon name="feather" class="h-7 w-7 text-[#bd8a32]" />
+          <h2 id="featured-heading">{t(lang, 'home.recent')}</h2>
+          <a href={getRelativeLocaleUrl(lang, '/blog')}>
+            {t(lang, 'home.allPosts')} <LocalIcon name="arrow-right" />
           </a>
         </div>
-
-        <div class="mt-8 grid gap-5 md:grid-cols-[1.618fr_1fr] md:grid-rows-2">
-          {featuredPosts.map((post, i) => (
-            <a
-              href={getRelativeLocaleUrl(lang, `/blog/${post.id}`)}
-              class:list={[
-                'card-lift group flex flex-col overflow-hidden rounded-lg border border-line bg-raised',
-                i === 0 && 'md:row-span-2',
-              ]}
-            >
-              {post.data.cover ? (
-                <img src={post.data.cover} alt="" loading="lazy" class:list={['w-full object-cover', i === 0 ? 'aspect-[16/9]' : 'aspect-[21/9]']} />
-              ) : (
-                <PostCover
-                  seed={coverSeed(post.id, post.data.translationSlug)}
-                  title={post.data.title}
-                  category={post.data.category}
-                  tags={post.data.tags}
-                  body={post.body}
-                  class:list={['w-full', i === 0 ? 'aspect-[16/9]' : 'aspect-[21/9]']}
-                />
-              )}
-              <div class:list={['flex flex-1 flex-col p-6', i === 0 && 'md:p-8']}>
-                <p class="font-mono text-[11px] uppercase tracking-[0.16em] text-ink-faint">
-                  {post.data.category} · {formatDot(post.data.pubDate)}
-                </p>
-                <h3
-                  class:list={[
-                    'mt-3 font-serif font-bold leading-snug text-ink transition-colors group-hover:text-ember',
-                    i === 0 ? 'text-2xl md:text-3xl' : 'text-xl',
-                  ]}
-                >
-                  {post.data.title}
-                </h3>
-                {post.data.description && (
-                  <p class:list={['mt-3 text-sm leading-7 text-ink-soft', i === 0 ? 'line-clamp-5' : 'line-clamp-3']}>
-                    {post.data.description}
-                  </p>
-                )}
-                <p class="mt-auto pt-5 font-mono text-xs text-ink-faint">
-                  {t(lang, 'post.readMinutes', { n: minutes(post) })}
-                  <span aria-hidden="true" class="ml-1 inline-block transition-transform group-hover:translate-x-0.5">→</span>
-                </p>
+        <div class="mt-6 grid gap-5 md:grid-cols-3">
+          {featuredPosts.map((post) => (
+            <a href={getRelativeLocaleUrl(lang, `/blog/${post.id}`)}
+              class="entry card-lift group flex flex-col rounded-xl border border-line bg-raised p-6 lg:p-7">
+              <div class="flex items-center justify-between gap-2 text-[13px]">
+                <span class="category">{post.data.category}</span>
+                <time class="tabular-nums text-ink-faint" datetime={post.data.pubDate.toISOString()}>{formatDot(post.data.pubDate)}</time>
+              </div>
+              <h3 class="mt-5 font-serif text-[21px] font-bold leading-[1.55] text-ink transition-colors group-hover:text-ember">
+                {post.data.title}
+              </h3>
+              <p class="mb-6 mt-2 line-clamp-2 text-[14px] leading-7 text-ink-faint">{excerpt(post)}</p>
+              <div class="mt-auto flex items-center gap-1.5 text-xs text-ink-faint">
+                <LocalIcon name="clock-3" class="h-3.5 w-3.5" />
+                {t(lang, 'post.readMinutes', { n: minutes(post) })}
+                <LocalIcon name="arrow-up-right" class="ml-auto h-5 w-5 text-[#b5822d] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </div>
             </a>
           ))}
@@ -206,16 +124,11 @@ function formatDot(date: Date): string {
       </section>
 
       <!-- 作品预览 -->
-      <section class="reveal pt-20" aria-labelledby="projects-heading">
-        <div class="flex items-end justify-between gap-4">
-          <div>
-            <p class="font-mono text-[11px] uppercase tracking-[0.2em] text-ember">02 / {t(lang, 'home.projects')}</p>
-            <h2 id="projects-heading" class="mt-2 font-serif text-3xl font-bold text-ink md:text-4xl">{t(lang, 'home.projects')}</h2>
-          </div>
-          <a href={getRelativeLocaleUrl(lang, '/projects')} class="group shrink-0 text-[13px] text-ink-faint transition-colors hover:text-ember">
-            {t(lang, 'home.allProjects')}
-            <span aria-hidden="true" class="inline-block transition-transform group-hover:translate-x-0.5">→</span>
-          </a>
+      <section class="pt-20" aria-labelledby="projects-heading">
+        <div class="section-head">
+          <LocalIcon name="layers" class="h-7 w-7 text-[#bd8a32]" />
+          <h2 id="projects-heading">{t(lang, 'home.projects')}</h2>
+          <a href={getRelativeLocaleUrl(lang, '/projects')}>{t(lang, 'home.allProjects')} <LocalIcon name="arrow-right" /></a>
         </div>
         <ul class="mt-8 grid gap-5 md:grid-cols-3">
           {projects.map((p, i) => (
@@ -227,7 +140,7 @@ function formatDot(date: Date): string {
                 class="card-lift group flex h-full flex-col rounded-lg border border-line bg-raised p-6"
               >
                 <div class="flex items-center justify-between">
-                  <img src={p.logo} alt={p.name + ' logo'} width="52" height="52" loading="lazy" class="h-[52px] w-[52px] rounded-xl object-cover ring-1 ring-line-strong" />
+                  <LocalIcon name="arrow-up-right" class="h-6 w-6 text-ember" />
                   <span class="font-serif text-3xl font-black leading-none text-line-strong transition-colors group-hover:text-ember/70">
                     {String(i + 1).padStart(2, '0')}
                   </span>
@@ -243,9 +156,12 @@ function formatDot(date: Date): string {
       </section>
 
       <!-- 分类 -->
-      <section class="reveal pt-20" aria-labelledby="aside-categories">
-        <p class="font-mono text-[11px] uppercase tracking-[0.2em] text-ember">03 / {t(lang, 'home.categories')}</p>
-        <h2 id="aside-categories" class="mt-2 font-serif text-3xl font-bold text-ink md:text-4xl">{t(lang, 'home.categories')}</h2>
+      <section class="pt-20" aria-labelledby="aside-categories">
+        <div class="section-head">
+          <LocalIcon name="layout-grid" class="h-7 w-7 text-[#bd8a32]" />
+          <h2 id="aside-categories">{t(lang, 'home.categories')}</h2>
+          <a href={getRelativeLocaleUrl(lang, '/categories')}>{t(lang, 'nav.categories')} · {categoryCount} <LocalIcon name="arrow-right" /></a>
+        </div>
         <div class="mt-8 flex flex-wrap gap-3">
           {categories.slice(0, 8).map(([name, count]) => (
             <a
@@ -260,10 +176,13 @@ function formatDot(date: Date): string {
       </section>
 
       <!-- 关于 + 联系 -->
-      <section id="about" aria-labelledby="about-heading" class="reveal mt-20 grid gap-8 border-t border-line pb-20 pt-14 md:grid-cols-[minmax(0,1fr)_minmax(0,1.618fr)]">
+      <section id="about" aria-labelledby="about-heading" class="mt-20 grid gap-8 border-t border-line pb-20 pt-14 md:grid-cols-[minmax(0,1fr)_minmax(0,1.618fr)]">
         <div>
-          <p class="font-mono text-[11px] uppercase tracking-[0.2em] text-ember">04 / {t(lang, 'home.about')}</p>
-          <h2 id="about-heading" class="mt-2 font-serif text-3xl font-bold text-ink md:text-4xl">{t(lang, 'home.about')}</h2>
+          <h2 id="about-heading" class="font-serif text-[28px] font-bold">{t(lang, 'home.about')}</h2>
+          <p class="mt-5 text-sm text-ink-faint">
+            {postCount} {t(lang, 'home.stats.posts')} · {categoryCount} {t(lang, 'home.stats.categories')} · {tagCount} {t(lang, 'home.stats.tags')}
+          </p>
+          {latest && <p class="mt-2 text-sm text-ink-faint">{t(lang, 'home.latestUpdate')} · {formatDot(latest)}</p>}
         </div>
         <div>
           <p class="max-w-2xl font-kai text-[16px] leading-8 text-ink-soft">{t(lang, 'home.about.body')}</p>
@@ -312,31 +231,157 @@ function formatDot(date: Date): string {
   <Footer />
 </BaseLayout>
 
-<script>
-  // 滚动入场：没有 IntersectionObserver 或用户要求减弱动效时直接显示，不隐藏任何内容
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if ('IntersectionObserver' in window && !reduce) {
-    document.documentElement.classList.add('js-reveal');
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) {
-          if (e.isIntersecting) {
-            e.target.classList.add('is-in');
-            io.unobserve(e.target);
-          }
-        }
-      },
-      { rootMargin: '0px 0px -8% 0px' },
-    );
-    document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+<style>
+  .hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: clamp(455px, 35vw, 574px);
+    padding: 54px 16px 80px;
+    text-align: center;
+    background:
+      radial-gradient(ellipse at center, white 11%, #fffefa99 48%, transparent 70%),
+      radial-gradient(ellipse at 0 69%, #ffe6a69e, transparent 44%),
+      radial-gradient(ellipse at 100% 64%, #ffdf9180, transparent 43%),
+      linear-gradient(#fffdf8, #fff7e4 75%, #fffdf8);
   }
-
-  // 卡片聚光：把鼠标位置写进 CSS 变量，::after 的径向渐变跟着走
-  document.querySelectorAll<HTMLElement>('.card-lift').forEach((el) => {
-    el.addEventListener('pointermove', (e) => {
-      const r = el.getBoundingClientRect();
-      el.style.setProperty('--mx', e.clientX - r.left + 'px');
-      el.style.setProperty('--my', e.clientY - r.top + 'px');
-    });
-  });
-</script>
+  .hero::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 17%;
+    background: linear-gradient(transparent, rgb(var(--c-paper)));
+    z-index: -1;
+  }
+  .byline {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    font-weight: 600;
+    letter-spacing: .32em;
+    text-indent: .32em;
+    color: rgb(var(--c-accent));
+  }
+  .byline::before, .byline::after {
+    content: '';
+    width: clamp(42px, 6vw, 96px);
+    height: 9px;
+    background: linear-gradient(to right, #daa33922, #b5842b);
+    clip-path: polygon(0 45%, 89% 45%, 94% 0, 100% 50%, 94% 100%, 89% 55%, 0 55%);
+  }
+  .byline::after { transform: rotate(180deg); }
+  .hero h1 {
+    font: 400 clamp(88px, 9.7vw, 158px)/1.08 'Times New Roman', 'Songti SC', serif;
+    letter-spacing: -.032em;
+    padding: 0 .11em 0 .045em;
+    margin: 10px 0 15px;
+    color: #7f4f13;
+    background: linear-gradient(112deg, #563210 4%, #a77325 35%, #d39e40 54%, #8b5b1b 78%, #5e3c16 96%);
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 5px 12px #c8943a21);
+  }
+  .intro {
+    color: rgb(var(--c-ink-soft));
+    font-size: clamp(16px, 1.27vw, 21px);
+    letter-spacing: .07em;
+    text-wrap: balance;
+  }
+  .actions {
+    display: flex;
+    gap: 18px;
+    margin-top: 35px;
+  }
+  .actions a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-width: 152px;
+    height: 48px;
+    border-radius: 999px;
+    border: 1px solid #d3ae6c;
+    background: #fffefaed;
+    color: #825415;
+    font-weight: 500;
+    font-size: 15px;
+    letter-spacing: .04em;
+    box-shadow: 0 4px 12px #af81200c;
+    transition: box-shadow 200ms ease, filter 200ms ease;
+  }
+  .actions .primary {
+    color: white;
+    border-color: #b7832c;
+    background: linear-gradient(115deg, #895410, #a77525 48%, #915b12);
+    box-shadow: inset 0 1px 1px #fff4cb66, 0 6px 18px #b77a1d33;
+  }
+  .actions a:hover { filter: brightness(.96); box-shadow: 0 6px 20px #b77a1d40; }
+  .down {
+    position: absolute;
+    bottom: 14px;
+    padding: 10px;
+    color: #b88636;
+  }
+  .section-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section-head h2 {
+    @apply font-serif text-2xl font-bold sm:text-[28px];
+    letter-spacing: .045em;
+  }
+  .section-head::after {
+    content: '';
+    height: 1px;
+    flex: 1;
+    background: linear-gradient(to right, #dfc28b, #eddfc355);
+    margin-inline: 10px;
+  }
+  .section-head a {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    order: 1;
+    white-space: nowrap;
+    color: rgb(var(--c-accent));
+    font-size: 14px;
+  }
+  .section-head a:hover { color: rgb(var(--c-accent-deep)); }
+  .entry { background: linear-gradient(155deg, #fffaf0, white 48%); }
+  .category {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: rgb(var(--c-accent));
+    font-weight: 500;
+  }
+  .category::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    transform: rotate(45deg);
+    background: #cf9d43;
+  }
+  @media (max-width: 760px) {
+    .hero { min-height: 410px; padding-bottom: 92px; }
+    .hero h1 { font-size: clamp(62px, 19vw, 96px); margin: 17px 0; }
+    .byline { font-size: 13px; gap: 12px; }
+    .intro { font-size: 14px; letter-spacing: .02em; }
+    .actions { gap: 12px; margin-top: 28px; }
+    .actions a { min-width: 128px; height: 44px; font-size: 14px; gap: 7px; }
+    .section-head { gap: 7px; }
+    .section-head h2 { font-size: 21px; letter-spacing: 0; }
+    .section-head a { font-size: 13px; }
+    .section-head::after { margin-inline: 0; }
+  }
+  @media (max-width: 375px) {
+    .section-head h2 { font-size: 18px; }
+    .section-head > :global(svg) { width: 20px; }
+    .byline { letter-spacing: .22em; }
+  }
+</style>

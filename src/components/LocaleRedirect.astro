@@ -1,0 +1,27 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import { defaultLang, type Lang } from '../scripts/i18n';
+import AdSense from './AdSense.astro';
+
+interface Props {
+  path: string;
+  lang?: Lang;
+}
+
+const { path, lang = defaultLang } = Astro.props;
+const target = getRelativeLocaleUrl(lang, path);
+---
+<!doctype html>
+<html lang={lang === 'zh' ? 'zh-CN' : 'en'}>
+  <head>
+    <meta charset="UTF-8" />
+    <AdSense />
+    <link rel="canonical" href={target} />
+    <title>ArvelVale</title>
+    <script is:inline define:vars={{ target }}>
+      location.replace(target + location.search + location.hash);
+    </script>
+    <noscript><meta http-equiv="refresh" content={`0; url=${target}`} /></noscript>
+  </head>
+  <body><a href={target}>ArvelVale</a></body>
+</html>

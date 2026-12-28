@@ -1,27 +1,11 @@
 ---
-import AdSense from '../../components/AdSense.astro';
-// 旧文章路径：跳到默认语言版本，保持旧链接可用
 import { getCollection } from 'astro:content';
+import LocaleRedirect from '../../components/LocaleRedirect.astro';
 
 export async function getStaticPaths() {
-  const posts = await getCollection('blog');
-  return posts.map((post) => ({ params: { slug: post.id } }));
+  const entries = await getCollection('blog');
+  return entries.map((entry) => ({ params: { slug: entry.id }, props: { lang: entry.data.lang } }));
 }
-
-const target = `/en/blog/${Astro.params.slug}/`;
 ---
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <AdSense />
-    <meta http-equiv="refresh" content={`0; url=${target}`} />
-    <link rel="canonical" href={target} />
-    <title>ArvelVale</title>
-  </head>
-  <body>
-    <script is:inline>
-      location.replace('/en' + location.pathname + location.search + location.hash);
-    </script>
-  </body>
-</html>
+
+<LocaleRedirect lang={Astro.props.lang} path={`/blog/${Astro.params.slug}/`} />

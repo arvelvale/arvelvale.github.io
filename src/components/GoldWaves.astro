@@ -1,0 +1,71 @@
+---
+// 用两组贝塞尔曲线组成细丝。静态生成路径，两侧复用，避免在浏览器里逐帧绘制。
+const threads = Array.from({ length: 42 }, (_, i) => i / 41);
+const dust = Array.from({ length: 112 }, (_, i) => ({
+  x: (i * 197) % 450,
+  y: (i * i * 31 + i * 47) % 440 + 30,
+  r: 0.6 + (i * 17 % 13) / 10,
+}));
+---
+<svg class="waves" viewBox="0 0 1440 510" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="thread" gradientUnits="userSpaceOnUse" x1="0" x2="660">
+      <stop stop-color="#c7891b" />
+      <stop offset=".27" stop-color="#f0bf53" />
+      <stop offset=".51" stop-color="#bf7b0b" />
+      <stop offset=".77" stop-color="#efba4c" stop-opacity=".58" />
+      <stop offset="1" stop-color="#edbf5e" stop-opacity="0" />
+    </linearGradient>
+    <linearGradient id="silk" gradientUnits="userSpaceOnUse" x1="0" y1="240" x2="85" y2="463">
+      <stop stop-color="#ffc734" stop-opacity="0" />
+      <stop offset=".48" stop-color="#ffda74" stop-opacity=".34" />
+      <stop offset=".62" stop-color="#fff" stop-opacity=".85" />
+      <stop offset="1" stop-color="#ffe7a8" stop-opacity="0" />
+    </linearGradient>
+    <path id="glint" d="M0 -11 Q.8 -.9 8 0 Q.8 .9 0 11 Q-.8 .9 -8 0 Q-.8 -.9 0 -11" fill="#d99e2b"/>
+    <g id="fold" fill="none" stroke="url(#thread)">
+      <path d="M-20 125C155 380 221 361 438 430S650 450 762 472H-20Z" fill="url(#silk)" stroke="none"/>
+      {threads.map((t) => (
+        <path d={`M-20 ${95 + t * 220} C${125+t*115} ${396-t*215} ${300-t*78} ${330+t*165} 697 ${462-t*19}`}
+          stroke-width={t === 0 ? 1.5 : 0.8} opacity={t === 0 ? .76 : .35} />
+      ))}
+      {threads.map((t) => (
+        <path d={`M-20 ${228+t*245} C${210-t*74} ${562-t*355} ${327+t*45} ${266+t*230} 640 ${496-t*52}`}
+          stroke-width={t === 1 ? 1.6 : 0.75} opacity={t === 1 ? .84 : .37} />
+      ))}
+      <path d="M-20 74 C160 368 347 288 672 474 M-20 377 C202 128 294 504 676 432" opacity=".53"/>
+      <path d="M-20 194 C136 416 308 325 654 471" stroke="#fff" stroke-width="3" opacity=".9"/>
+    </g>
+    <g id="flecks" fill="url(#thread)">
+      {dust.map(({ x, y, r }) => <circle cx={x} cy={y} r={r} opacity={y < 230 ? .48 : .81}/>)}
+      <use href="#glint" x="89" y="162" />
+      <use href="#glint" x="323" y="311" />
+      <use href="#glint" x="359" y="98" />
+      <use href="#glint" x="190" y="378" />
+    </g>
+  </defs>
+  <use href="#fold"/>
+  <use href="#fold" transform="translate(1440 -32) scale(-1 1.057)"/>
+  <use href="#flecks"/>
+  <use href="#flecks" transform="translate(1440 0) scale(-1.04 1.09)"/>
+</svg>
+
+<style>
+  .waves {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    width: 100%;
+    pointer-events: none;
+    z-index: -1;
+  }
+  @media (max-width: 760px) {
+    .waves {
+      mask-image: linear-gradient(transparent, black 60%);
+      top: auto;
+      height: 77%;
+      width: 134%;
+      left: -17%;
+    }
+  }
+</style>

@@ -4,7 +4,7 @@
 
 晨熠（ArvelVale）的个人博客 —— 记录技术探索、思考与成长。
 
-线上地址：https://arvelvale.github.io
+线上地址：https://arvelvale.github.io （默认中文，英文版位于 `/en/`）
 
 ## 技术栈
 

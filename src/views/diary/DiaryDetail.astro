@@ -1,5 +1,4 @@
 ---
-import { coverSeed } from '../../scripts/projects';
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import BlogPost from '../../layouts/BlogPost.astro';
@@ -60,7 +59,6 @@ const translationNote =
   body={entry.body}
   translationHref={translationHref}
   translationNote={translationNote}
-  coverSeed={coverSeed(entry.id, entry.data.translationSlug)}
 >
   <Content />
 </BlogPost>

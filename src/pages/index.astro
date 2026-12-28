@@ -1,18 +1,5 @@
 ---
-import AdSense from '../components/AdSense.astro';
-// 旧首页：跳到默认语言
+import LocaleRedirect from '../components/LocaleRedirect.astro';
 ---
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <AdSense />
-    <meta http-equiv="refresh" content="0; url=/en/" />
-    <title>ArvelVale</title>
-  </head>
-  <body>
-    <script is:inline>
-      location.replace('/en/' + location.search + location.hash);
-    </script>
-  </body>
-</html>
+
+<LocaleRedirect path="/" />

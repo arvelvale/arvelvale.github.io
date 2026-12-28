@@ -2,10 +2,10 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import { t, type Lang } from '../scripts/i18n';
+import { defaultLang, t, type Lang } from '../scripts/i18n';
 import { getProjects } from '../scripts/projects';
 
-const lang = (Astro.currentLocale ?? 'en') as Lang;
+const lang = (Astro.currentLocale ?? defaultLang) as Lang;
 const projects = getProjects(lang);
 ---
 

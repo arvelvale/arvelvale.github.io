@@ -1,8 +1,7 @@
 ---
 import '../styles/global.css';
 import 'katex/dist/katex.min.css';
-import { t, type Lang } from '../scripts/i18n';
-import Starfield from '../components/Starfield.astro';
+import { defaultLang, t, type Lang } from '../scripts/i18n';
 import AdSense from '../components/AdSense.astro';
 
 export interface Props {
@@ -14,7 +13,7 @@ export interface Props {
 }
 
 const { title, description = 'Thoughts on AI, Building, Markets, and Life.', pubDate, titleKey, titleVar } = Astro.props;
-const lang = (Astro.currentLocale ?? 'en') as Lang;
+const lang = (Astro.currentLocale ?? defaultLang) as Lang;
 const pageTitle = titleKey ? t(lang, titleKey, titleVar !== undefined ? { n: titleVar } : undefined) : title;
 ---
 
@@ -25,6 +24,7 @@ const pageTitle = titleKey ? t(lang, titleKey, titleVar !== undefined ? { n: tit
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="generator" content={Astro.generator} />
     <meta name="description" content={description} />
+    <meta name="theme-color" content="#fffdf8" />
     <AdSense />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="icon" type="image/png" sizes="512x512" href="/favicon.png" />
@@ -40,7 +40,6 @@ const pageTitle = titleKey ? t(lang, titleKey, titleVar !== undefined ? { n: tit
     <title>{pageTitle} | ArvelVale</title>
   </head>
   <body class="flex min-h-screen flex-col bg-paper text-ink antialiased">
-    <Starfield />
     <slot />
   </body>
 </html>

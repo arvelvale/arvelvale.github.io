@@ -4,7 +4,7 @@
 
 The personal blog of 晨熠 (ArvelVale) — notes on technical explorations, thinking, and growing up.
 
-Live site: https://arvelvale.github.io (English by default, Chinese available at `/zh/`)
+Live site: https://arvelvale.github.io (Chinese by default, English available at `/en/`)
 
 ## Tech Stack
 

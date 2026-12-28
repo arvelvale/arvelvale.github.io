@@ -1,18 +1,30 @@
 ---
+import { countWords, readingMinutes as estimateMinutes } from '../../scripts/reading';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 import { getCollection } from 'astro:content';
 import { getRelativeLocaleUrl } from 'astro:i18n';
-import { t, type Lang } from '../../scripts/i18n';
+import { defaultLang, t, type Lang } from '../../scripts/i18n';
 
-const lang = (Astro.currentLocale ?? 'en') as Lang;
+const lang = (Astro.currentLocale ?? defaultLang) as Lang;
 
 const { category } = Astro.props;
-const posts = (await getCollection('blog'))
+const allPosts = await getCollection('blog');
+const posts = allPosts
   .filter((post) => (post.data.lang ?? 'zh') === lang)
   .filter((post) => (post.data.category || '未分类') === category)
   .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+// 分类名没有固定翻译。用配对文章寻找目标分类，分类有歧义时回到目录。
+const otherLang = lang === 'zh' ? 'en' : 'zh';
+const otherPosts = allPosts.filter((post) => post.data.lang === otherLang);
+const translationIds = new Set(posts.map((post) => post.data.translationSlug).filter(Boolean));
+const paired = new Set(otherPosts.filter((post) => translationIds.has(post.id))
+  .map((post) => post.data.category || '未分类'));
+const target = paired.size === 1 ? [...paired][0]
+  : otherPosts.some((post) => post.data.category === category) ? category : undefined;
+const switchHref = getRelativeLocaleUrl(otherLang, target ? `/categories/${encodeURIComponent(target)}/` : '/categories/');
 
 function formatDot(date: Date): string {
   const m = String(date.getMonth() + 1).padStart(2, '0');
@@ -22,7 +34,7 @@ function formatDot(date: Date): string {
 ---
 
 <BaseLayout title={`${category} 分类`} titleKey="meta.category" titleVar={category} description={`浏览 ${category} 分类下的博客文章`}>
-  <Header />
+  <Header switchHref={switchHref} />
 
   <main class="mx-auto w-full max-w-3xl flex-1 px-6">
     <section class="pt-14 md:pt-20">
@@ -37,7 +49,7 @@ function formatDot(date: Date): string {
 
     <ul class="divide-y divide-line/70 pb-20 pt-6">
       {posts.map((post) => {
-        const readingMinutes = Math.max(1, Math.ceil((post.body?.length || 800) / 420));
+        const readingMinutes = estimateMinutes(countWords(post.body));
         return (
           <li>
             <a href={getRelativeLocaleUrl(lang, `/blog/${post.id}`)} class="group block py-4 sm:flex sm:items-baseline sm:gap-6">

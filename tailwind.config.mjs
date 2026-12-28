@@ -5,13 +5,14 @@ export default {
   theme: {
     extend: {
       colors: {
-        // 夜间观测站色板：深空底 + 头像光环青（颜色值在 global.css 的 :root，以 RGB 三元组存放以支持 /透明度）
+        // 暖白纸面与金色强调色，RGB 分量在 global.css 中定义。
         // token 名沿用旧名（ember=全站唯一强调色），避免改动所有页面的类名
         paper: {
           DEFAULT: 'rgb(var(--c-paper) / <alpha-value>)',
           deep: 'rgb(var(--c-paper-deep) / <alpha-value>)',
           raised: 'rgb(var(--c-raised) / <alpha-value>)',
         },
+        raised: 'rgb(var(--c-raised) / <alpha-value>)',
         ink: {
           DEFAULT: 'rgb(var(--c-ink) / <alpha-value>)',
           soft: 'rgb(var(--c-ink-soft) / <alpha-value>)',
@@ -28,8 +29,8 @@ export default {
         },
       },
       fontFamily: {
-        sans: ['Noto Sans SC', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'sans-serif'],
-        serif: ['Noto Serif SC', 'LXGW WenKai Screen', 'Songti SC', 'serif'],
+        sans: ['Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'sans-serif'],
+        serif: ['Noto Serif SC', 'LXGW WenKai Screen', 'Songti SC', 'SimSun', 'serif'],
         kai: ['LXGW WenKai Screen', 'Noto Serif SC', 'Songti SC', 'serif'],
         mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
       },

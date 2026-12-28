@@ -1,28 +1,16 @@
 ---
-import AdSense from '../../components/AdSense.astro';
-// 旧分类路径：跳到默认语言版本
 import { getCollection } from 'astro:content';
+import LocaleRedirect from '../../components/LocaleRedirect.astro';
+import { defaultLang, type Lang } from '../../scripts/i18n';
 
 export async function getStaticPaths() {
-  const posts = await getCollection('blog');
-  const categories = Array.from(new Set(posts.map((post) => post.data.category || '未分类')));
-  return categories.map((category) => ({ params: { category } }));
+  const categories = new Map<string, Lang>();
+  for (const { data } of await getCollection('blog')) {
+    const name = data.category || '未分类';
+    if (!categories.has(name) || data.lang === defaultLang) categories.set(name, data.lang);
+  }
+  return Array.from(categories, ([category, lang]) => ({ params: { category }, props: { lang } }));
 }
-
-const target = `/en/categories/${encodeURIComponent(Astro.params.category)}/`;
 ---
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <AdSense />
-    <meta http-equiv="refresh" content={`0; url=${target}`} />
-    <link rel="canonical" href={target} />
-    <title>ArvelVale</title>
-  </head>
-  <body>
-    <script is:inline>
-      location.replace('/en' + location.pathname + location.search + location.hash);
-    </script>
-  </body>
-</html>
+
+<LocaleRedirect lang={Astro.props.lang} path={`/categories/${encodeURIComponent(Astro.params.category!)}/`} />

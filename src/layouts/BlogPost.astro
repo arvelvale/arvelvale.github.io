@@ -3,12 +3,12 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import LocalIcon from '../components/LocalIcon.astro';
-import PostCover from '../components/PostCover.astro';
+import { countWords, readingMinutes } from '../scripts/reading';
 import katex from 'katex';
 import { getRelativeLocaleUrl } from 'astro:i18n';
-import { t, type Lang } from '../scripts/i18n';
+import { defaultLang, t, type Lang } from '../scripts/i18n';
 
-const lang = (Astro.currentLocale ?? 'en') as Lang;
+const lang = (Astro.currentLocale ?? defaultLang) as Lang;
 
 function renderTocItem(text: string): string {
   const escapeHtml = (s: string) =>
@@ -61,15 +61,14 @@ export interface Props {
   }>;
   translationHref?: string;
   translationNote?: string;
-  coverSeed?: string;
 }
 
-const { title, kind = 'post', description, cover, pubDate, updatedDate, category = '未分类', tags = [], headings = [], body = '', seriesNav, translationHref, translationNote, coverSeed } = Astro.props;
+const { title, kind = 'post', description, cover, pubDate, updatedDate, category = '未分类', tags = [], headings = [], body = '', seriesNav, translationHref, translationNote } = Astro.props;
 
 const isDiary = kind === 'diary';
 const backHref = getRelativeLocaleUrl(lang, isDiary ? '/diary' : '/blog');
 const backLabel = isDiary ? t(lang, 'diary.back') : t(lang, 'post.allPosts');
-const switchHref = translationHref ?? (isDiary ? getRelativeLocaleUrl(lang === 'zh' ? 'en' : 'zh', '/diary') : undefined);
+const switchHref = translationHref ?? getRelativeLocaleUrl(lang === 'zh' ? 'en' : 'zh', isDiary ? '/diary' : '/blog');
 
 // 日期按页面语言格式化：中文页「2026年7月28日」，英文页「Jul 28, 2026」，避免中英混排
 function formatCN(date: Date): string {
@@ -81,18 +80,9 @@ function formatCN(date: Date): string {
 const formattedDate = pubDate ? formatCN(pubDate) : null;
 const formattedUpdated = updatedDate ? formatCN(updatedDate) : null;
 
-const plainBody = body
-  .replace(/```[\s\S]*?```/g, ' ')
-  .replace(/`[^`]*`/g, ' ')
-  .replace(/!\[[^\]]*\]\([^)]+\)/g, ' ')
-  .replace(/\[[^\]]*\]\([^)]+\)/g, ' ')
-  .replace(/[#>*_\-\[\]()`~|]/g, ' ');
-const chineseCount = (plainBody.match(/[一-鿿]/g) || []).length;
-const wordLikeCount = (plainBody.match(/[A-Za-z0-9]+(?:[-_][A-Za-z0-9]+)*/g) || []).length;
-const totalWordCount = chineseCount + wordLikeCount;
+const totalWordCount = countWords(body);
 const displayWordCount = totalWordCount.toLocaleString(lang === 'zh' ? 'zh-CN' : 'en-US');
-const readMinutes = Math.max(1, Math.ceil(totalWordCount / 420));
-const wordCount = `${displayWordCount} 字`;
+const readMinutes = readingMinutes(totalWordCount);
 const tocItems = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
 ---
 
@@ -101,7 +91,7 @@ const tocItems = headings.filter((heading) => heading.depth === 2 || heading.dep
 
   {/* 滚动阅读时出现的固定迷你进度条（默认隐藏，原进度条滚出视口后显示） */}
   <div id="reading-progress-fixed" aria-hidden="true">
-    <div class="border-b border-line bg-paper/92 backdrop-blur-md">
+    <div class="border-b border-line bg-paper/95 backdrop-blur-md">
       <div class="mx-auto flex max-w-[calc(760px+3rem)] items-center gap-4 px-6 py-2">
         <span id="fixed-progress-label" class="whitespace-nowrap font-mono text-[11px] tabular-nums text-ink-faint"
           >{t(lang, 'progress.label', { n: 0 })}</span
@@ -221,10 +211,8 @@ const tocItems = headings.filter((heading) => heading.depth === 2 || heading.dep
           )}
         </header>
 
-        {cover ? (
+        {cover && (
           <img src={cover} alt="" class="mt-8 aspect-[21/9] w-full rounded-lg border border-line object-cover" />
-        ) : coverSeed && (
-          <PostCover seed={coverSeed} title={title} category={isDiary ? '' : category} tags={isDiary ? [] : tags} body={body} class="mt-8 aspect-[21/9] w-full rounded-lg border border-line" />
         )}
 
         {/* 文内阅读进度条（滚出视口后由固定迷你条接管） */}
@@ -309,7 +297,7 @@ const tocItems = headings.filter((heading) => heading.depth === 2 || heading.dep
         type="button"
         data-toc-drawer-open
         aria-label={t(lang, 'post.toc')}
-        class="fixed bottom-5 right-5 z-40 flex h-12 w-12 items-center justify-center rounded-full border border-ember/40 bg-raised/90 text-ember shadow-[0_8px_24px_rgba(0,0,0,0.5)] backdrop-blur lg:hidden"
+        class="fixed bottom-5 right-5 z-40 flex h-12 w-12 items-center justify-center rounded-full border border-ember/40 bg-raised/90 text-ember shadow-[0_8px_24px_rgba(116,79,14,0.16)] backdrop-blur lg:hidden"
       >
         <LocalIcon name="list" class="h-5 w-5" />
       </button>
@@ -348,6 +336,7 @@ const tocItems = headings.filter((heading) => heading.depth === 2 || heading.dep
 </BaseLayout>
 
 <script>
+  import { readingMinutes } from '../scripts/reading';
   import { ct } from '../scripts/i18n';
 
   const articleContent = document.getElementById('article-content');
@@ -514,15 +503,18 @@ const tocItems = headings.filter((heading) => heading.depth === 2 || heading.dep
 
     const rect = articleContent.getBoundingClientRect();
     const viewportHeight = window.innerHeight;
-    const totalScrollable = Math.max(articleContent.offsetHeight - viewportHeight * 0.35, 1);
-    const progressed = Math.min(Math.max(viewportHeight * 0.65 - rect.top, 0), totalScrollable);
-    const percent = Math.min(100, Math.max(0, Math.round((progressed / totalScrollable) * 100)));
+    // 以视口 65% 处为阅读线。短文起点不早于页面顶部，终点不超过可滚动范围。
+    const line = viewportHeight * 0.65;
+    const start = Math.max(0, rect.top + window.scrollY - line);
+    const end = Math.min(document.documentElement.scrollHeight - viewportHeight, rect.bottom + window.scrollY - line);
+    const fraction = (window.scrollY - start) / Math.max(end - start, 1);
+    const percent = Math.round(Math.min(1, Math.max(0, fraction)) * 100);
 
     progressBar.style.width = `${percent}%`;
     progressLabel.textContent = ct('progress.label', { n: percent });
 
     const remaining = totalWords > 0
-      ? Math.max(1, Math.ceil((totalWords * (100 - percent)) / 42000))
+      ? readingMinutes(totalWords * (1 - percent / 100))
       : Math.max(1, Math.ceil(((100 - percent) / 100) * 5));
     const remainingText = percent >= 96 ? ct('progress.almost') : ct('progress.remaining', { n: remaining });
     remainingLabel.textContent = remainingText;
@@ -707,7 +699,8 @@ const tocItems = headings.filter((heading) => heading.depth === 2 || heading.dep
     font-size: 1.05rem;
     line-height: 1.85;
     letter-spacing: 0.015em;
-    color: #c3cfdb;
+    color: rgb(var(--c-ink-soft));
+    overflow-wrap: anywhere;
   }
 
   .article-prose :global(p) {
@@ -732,15 +725,15 @@ const tocItems = headings.filter((heading) => heading.depth === 2 || heading.dep
   .article-prose :global(h3),
   .article-prose :global(h4) {
     font-family: 'LXGW WenKai Screen', 'Noto Serif SC', 'Songti SC', serif;
-    color: #ecf2f8;
+    color: rgb(var(--c-ink));
     font-weight: 700;
     letter-spacing: 0.01em;
     line-height: 1.35;
   }
 
   .article-prose :global(blockquote) {
-    border-left: 2px solid #4adeee;
-    background: rgba(74, 222, 238, 0.06);
+    border-left: 2px solid rgb(var(--c-accent));
+    background: rgb(var(--c-accent) / 0.06);
     border-radius: 0 6px 6px 0;
     padding: 0.35rem 1.1rem;
     font-style: normal;
@@ -748,20 +741,20 @@ const tocItems = headings.filter((heading) => heading.depth === 2 || heading.dep
 
   .article-prose :global(blockquote p) {
     font-family: 'LXGW WenKai Screen', 'Noto Serif SC', 'Songti SC', serif;
-    color: #a9b8c7;
+    color: rgb(var(--c-ink-soft));
     line-height: 1.7;
   }
 
   .article-prose :global(a) {
-    color: #4adeee;
+    color: rgb(var(--c-accent));
     text-decoration: underline;
-    text-decoration-color: rgba(74, 222, 238, 0.4);
+    text-decoration-color: rgb(var(--c-accent) / 0.4);
     text-underline-offset: 3px;
     transition: text-decoration-color 160ms ease;
   }
 
   .article-prose :global(a:hover) {
-    text-decoration-color: #4adeee;
+    text-decoration-color: rgb(var(--c-accent));
   }
 
   .article-prose :global(img) {
@@ -769,16 +762,16 @@ const tocItems = headings.filter((heading) => heading.depth === 2 || heading.dep
   }
 
   .article-prose :global(hr) {
-    border-color: #1b2534;
+    border-color: rgb(var(--c-line));
   }
 
   /* 行内代码：安静的纸片，不再用橙色渐变药丸 */
   .article-prose :global(:not(pre) > code) {
-    border: 1px solid rgba(74, 222, 238, 0.22);
+    border: 1px solid rgb(var(--c-accent) / 0.22);
     border-radius: 4px;
-    background: rgba(74, 222, 238, 0.08);
+    background: rgb(var(--c-accent) / 0.08);
     padding: 0.1rem 0.35rem;
-    color: #7ee9f5;
+    color: rgb(var(--c-accent-deep));
     font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     font-size: 0.86em;
     font-weight: 500;
@@ -789,9 +782,9 @@ const tocItems = headings.filter((heading) => heading.depth === 2 || heading.dep
     position: relative;
     margin: 1.8rem 0;
     overflow: hidden;
-    border: 1px solid #223049;
+    border: 1px solid rgb(var(--c-line));
     border-radius: 10px;
-    background: #0a111b;
+    background: rgb(var(--c-paper));
   }
 
   .article-prose :global(.code-block-toolbar) {
@@ -803,16 +796,16 @@ const tocItems = headings.filter((heading) => heading.depth === 2 || heading.dep
     justify-content: flex-end;
     gap: 0.45rem;
     min-height: 2.45rem;
-    border-bottom: 1px solid rgba(44, 58, 80, 0.7);
-    background: rgba(10, 17, 27, 0.92);
+    border-bottom: 1px solid rgb(var(--c-line));
+    background: rgb(var(--c-paper-deep) / 0.95);
     padding: 0.35rem 0.55rem 0.35rem 0.85rem;
     backdrop-filter: blur(10px);
   }
 
   .article-prose :global(.code-block-language) {
     border-radius: 4px;
-    background: rgba(74, 222, 238, 0.1);
-    color: #8c9aab;
+    background: rgb(var(--c-accent) / 0.1);
+    color: rgb(var(--c-ink-faint));
     padding: 0.3rem 0.55rem;
     font-family: 'JetBrains Mono', 'Noto Sans SC', system-ui, sans-serif;
     font-size: 0.75rem;
@@ -824,10 +817,10 @@ const tocItems = headings.filter((heading) => heading.depth === 2 || heading.dep
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
-    border: 1px solid #2c3a50;
+    border: 1px solid rgb(var(--c-line-strong));
     border-radius: 5px;
-    background: #101a29;
-    color: #8c9aab;
+    background: rgb(var(--c-raised));
+    color: rgb(var(--c-ink-faint));
     padding: 0.3rem 0.52rem;
     font-family: 'Noto Sans SC', system-ui, sans-serif;
     font-size: 0.75rem;
@@ -840,14 +833,14 @@ const tocItems = headings.filter((heading) => heading.depth === 2 || heading.dep
   }
 
   .article-prose :global(.code-copy-button:hover) {
-    border-color: #4adeee;
-    color: #ecf2f8;
+    border-color: rgb(var(--c-accent));
+    color: rgb(var(--c-ink));
   }
 
   .article-prose :global(.code-copy-button.is-copied) {
-    border-color: rgba(74, 222, 238, 0.5);
-    background: rgba(74, 222, 238, 0.1);
-    color: #7ee9f5;
+    border-color: rgb(var(--c-accent) / 0.5);
+    background: rgb(var(--c-accent) / 0.1);
+    color: rgb(var(--c-accent-deep));
   }
 
   .article-prose :global(.code-copy-icon) {
@@ -865,7 +858,7 @@ const tocItems = headings.filter((heading) => heading.depth === 2 || heading.dep
     overflow-x: auto;
     padding: 1.05rem 1.25rem 1.2rem;
     background: transparent;
-    color: #d6e0ea;
+    color: rgb(var(--c-ink));
     font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     font-size: 0.92rem;
     line-height: 1.75;
@@ -874,7 +867,7 @@ const tocItems = headings.filter((heading) => heading.depth === 2 || heading.dep
 
   .article-prose :global(pre.is-plain-code code),
   .article-prose :global(pre.is-plain-code code *) {
-    color: #d6e0ea !important;
+    color: rgb(var(--c-ink)) !important;
   }
 
   .article-prose :global(pre code .line) {
@@ -887,7 +880,7 @@ const tocItems = headings.filter((heading) => heading.depth === 2 || heading.dep
 
   .article-prose :global(pre code::-webkit-scrollbar-thumb) {
     border-radius: 999px;
-    background: rgba(140, 154, 171, 0.35);
+    background: rgb(var(--c-line-strong));
   }
 
   /* Mermaid 图框 */

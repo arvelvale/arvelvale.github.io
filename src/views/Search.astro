@@ -5,9 +5,9 @@ import Footer from '../components/Footer.astro';
 import LocalIcon from '../components/LocalIcon.astro';
 import { getCollection } from 'astro:content';
 import { getRelativeLocaleUrl } from 'astro:i18n';
-import { t, type Lang } from '../scripts/i18n';
+import { defaultLang, t, type Lang } from '../scripts/i18n';
 
-const lang = (Astro.currentLocale ?? 'en') as Lang;
+const lang = (Astro.currentLocale ?? defaultLang) as Lang;
 
 // 搜索索引同时收录文章与日记：两者内容源独立，仅在搜索这一层合并展示
 const blogPosts = (await getCollection('blog'))

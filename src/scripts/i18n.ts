@@ -4,8 +4,8 @@
 
 export type Lang = 'en' | 'zh';
 
-export const langs: Lang[] = ['en', 'zh'];
-export const defaultLang: Lang = 'en';
+export const langs: Lang[] = ['zh', 'en'];
+export const defaultLang: Lang = 'zh';
 
 const dict: Record<string, { zh: string; en: string }> = {
   // 导航 / 页脚
@@ -54,18 +54,15 @@ const dict: Record<string, { zh: string; en: string }> = {
   'projects.cat.web': { zh: '网站', en: 'Website' },
   'projects.filter.all': { zh: '全部', en: 'All' },
   'projects.visit': { zh: '访问', en: 'Visit' },
-  'home.hero.eyebrow': { zh: '开发者 · 写作 · AI', en: 'DEVELOPER · WRITING · AI' },
-  'home.hero.readPosts': { zh: '读文章', en: 'Read the posts' },
-  'home.hero.seeProjects': { zh: '看作品', en: 'See projects' },
-  'home.hero.subject': { zh: '主体', en: 'SUBJECT' },
+  'home.hero.eyebrow': { zh: '晨熠的个人博客', en: 'PERSONAL BLOG' },
+  'home.hero.readPosts': { zh: '阅读文章', en: 'Read posts' },
+  'home.hero.seeProjects': { zh: '浏览作品', en: 'Projects' },
   'home.latestUpdate': { zh: '最近更新', en: 'Last updated' },
-  'home.featured': { zh: '精选', en: 'Featured' },
   'home.more': { zh: '更多文章', en: 'More writing' },
   'home.projects': { zh: '作品', en: 'Projects' },
   'home.allProjects': { zh: '完整作品集', en: 'All projects' },
   'home.contact': { zh: '联系', en: 'Contact' },
   'home.contact.lead': { zh: '想聊聊，或者交换一点想法：', en: 'Want to talk, or trade a few ideas:' },
-  'home.marquee': { zh: 'AI · 软件设计 · 系统架构 · 行情研究 · 读书笔记 · 随想', en: 'AI · Software design · Architecture · Markets · Reading notes · Stray thoughts' },
   'projects.miaoling.desc': {
     zh: '一个帮你安放思绪的 AI 陪伴应用。通过对话整理日常，让记忆、来信和桌宠陪伴连接起每一天。',
     en: 'An AI companion that helps you make room for your thoughts. Reflect through conversation, with memories, letters, and a virtual pet connecting one day to the next.',
@@ -104,13 +101,13 @@ const dict: Record<string, { zh: string; en: string }> = {
   // 首页
   'home.tagline': { zh: '写代码，也写点别的', en: 'I write code, and a few other things' },
   'home.intro': {
-    zh: '这里记我在 AI、软件构建和别的事情上想过的问题。',
-    en: 'Notes on what I have been thinking about in AI, software building, and everything else.',
+    zh: '记录我对 AI、软件设计与日常生活的思考。',
+    en: 'Notes on AI, software design, and everyday life.',
   },
   'home.stats.posts': { zh: '篇文章', en: 'posts' },
   'home.stats.categories': { zh: '个分类', en: 'categories' },
   'home.stats.tags': { zh: '个标签', en: 'tags' },
-  'home.recent': { zh: '最近写作', en: 'Recent writing' },
+  'home.recent': { zh: '最近写作', en: 'Latest posts' },
   'home.allPosts': { zh: '全部文章', en: 'All posts' },
   'home.categories': { zh: '分类', en: 'Categories' },
   'home.tags': { zh: '标签', en: 'Tags' },
@@ -204,9 +201,9 @@ export function t(lang: Lang, key: string, vars?: Record<string, string | number
 
 /** 客户端：从 <html lang> 读当前语言 */
 export function getClientLang(): Lang {
-  return typeof document !== 'undefined' && document.documentElement.lang.startsWith('zh')
-    ? 'zh'
-    : 'en';
+  return typeof document !== 'undefined' && document.documentElement.lang.startsWith('en')
+    ? 'en'
+    : defaultLang;
 }
 
 /** 客户端动态文案 */

@@ -1,12 +1,13 @@
 ---
+import { countWords, readingMinutes as estimateMinutes } from '../../scripts/reading';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 import { getCollection } from 'astro:content';
 import { getRelativeLocaleUrl } from 'astro:i18n';
-import { t, type Lang } from '../../scripts/i18n';
+import { defaultLang, t, type Lang } from '../../scripts/i18n';
 
-const lang = (Astro.currentLocale ?? 'en') as Lang;
+const lang = (Astro.currentLocale ?? defaultLang) as Lang;
 
 // 只读 diary 集合：不经过 blog 集合，因此与分类 / 专栏体系完全隔离
 const entries = (await getCollection('diary'))
@@ -49,7 +50,7 @@ function formatDot(date: Date): string {
           </div>
           <ul class="mt-2 divide-y divide-line/70">
             {entriesByYear.get(year)?.map((entry) => {
-              const readingMinutes = Math.max(1, Math.ceil((entry.body?.length || 800) / 420));
+              const readingMinutes = estimateMinutes(countWords(entry.body));
               return (
                 <li>
                   <a href={getRelativeLocaleUrl(lang, `/diary/${entry.id}`)} class="group block py-4 sm:flex sm:items-baseline sm:gap-6">
